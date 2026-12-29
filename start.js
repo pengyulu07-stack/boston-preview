@@ -10,5 +10,5 @@
  }
  document.getElementById('safePreview').onclick=()=>{location.hash='safe';location.reload()}
  await Promise.all([load('libraries.js'),load('globe.js'),...Object.values(parts).map(unpack)])
- await load('fieldbook.js?v=15')
+ await load('fieldbook.js?v=16')
 })().catch(e=>{document.getElementById('startup').textContent='Preview could not load. Refresh to retry. '+e.message})

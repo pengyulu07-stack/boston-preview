@@ -88,9 +88,9 @@ function pick(p,z=15){
  showPlace(p);venue(p);
  const street='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.y+','+p.x
  $('detail').querySelector('.row')?.insertAdjacentHTML('beforeend',ext(street,'Street View · nearest available'))
- if($('kitchen'))$('kitchen').onclick=()=>tab('food',current.view==='markets'?'recipe':null)
+ place16(p);if($('kitchen'))$('kitchen').onclick=()=>tab('food',current.view==='markets'?'recipe':null)
  if($('savepin'))$('savepin').onclick=()=>pin(p)
- if($('delpin'))$('delpin').onclick=()=>{S.places=S.places.filter(v=>v!==p);save();if(p.cover)dropCover(p.cover);pins();$('detail').replaceChildren()}
+ if($('delpin'))$('delpin').onclick=()=>{S.places=S.places.filter(v=>v!==p);save();if(p.cover)dropCover(p.cover);pins();$('detail').replaceChildren();$('atlas').querySelector('aside').classList.remove('selected16')}
 }
 function pin(p){let n=prompt('Place name',p.n);if(!n?.trim())return;let o={n:n.trim(),x:p.x,y:p.y,a:p.a||''};S.places.push(o);save();pins();pick(o)}
 $('add').onclick=()=>{if(!map)return toast('Use a latitude, longitude pair above.');let {lng,lat}=map.getCenter().wrap();pin({n:'',x:lng,y:lat})}
@@ -110,7 +110,7 @@ $('lookup').onsubmit=e=>{e.preventDefault();let v=$('place').value.trim(),k=v.to
 function startMap(){
  const style={version:8,sources:{earth:{type:'geojson',data:land,attribution:'Natural Earth · world-atlas'}},layers:[{id:'sea',type:'background',paint:{'background-color':'#d6dee0'}},{id:'land',type:'fill',source:'earth',paint:{'fill-color':'#fffdf5'}},{id:'borders',type:'line',source:'earth',paint:{'line-width':.65,'line-color':'#aaa69b'}}]}
  try{
- if(location.hash==='#safe')throw Error('safe mode');streetStyle(style);map=new maplibregl.Map({container:'map',style,pitch:52,zoom:15.2,center:campus,maxZoom:18,renderWorldCopies:false})
+ if(location.hash==='#safe')throw Error('safe mode');streetStyle(style);map=new maplibregl.Map({container:'map',style,pitch:0,zoom:15.2,center:campus,maxZoom:18,renderWorldCopies:false})
  map.on('style.load',()=>{map.setProjection({type:'globe'});if(online)$('mapstate').textContent='OpenFreeMap · online'})
  map.addControl(new maplibregl.NavigationControl(),'bottom-right');map.on('zoom',vis);map.getCanvas().addEventListener('webglcontextlost',()=>flat())
  map.on('click',e=>{if(e.originalEvent.target.closest("button"))return;const {lng,lat}=e.lngLat.wrap();let hit=map.queryRenderedFeatures(e.point).find(f=>f.properties?.name&&['building','poi'].includes(f.sourceLayer))?.properties;let h=map.getLayer('heights')&&map.queryRenderedFeatures(e.point,{layers:['heights']})[0]?.properties?.render_height;pick({x:lng,y:lat,n:hit?.name||'Selected point',a:h?'Mapped building height · '+h+' m (may be estimated)':''},Math.max(5,map.getZoom()))})
@@ -323,8 +323,8 @@ const money=x=>'$'+(x/100).toFixed(2),num=x=>Number(x.toFixed(3))
 function calc(i){let need=i.q*dish.servings/2,short=Math.max(0,need-i.stock),packs=Math.ceil(short/i.p-1e-9)
  return {need,short,packs,left:i.stock+packs*i.p-need}}
 function food(){
- dish=S.dishes[S.selected];$('dish').innerHTML=S.dishes.map((d,i)=>'<option value="'+i+'">'+esc(d.name)+'</option>').join('');$('dish').value=S.selected;$('portions').value=dish.servings
- recipePhoto();$('description').innerHTML='<p>For this meal. Enter the amount you have, the size of a pack you found, and its price in USD.</p><p class="small">Sizes are editable examples. Prices start blank. No store inventory is assumed.</p>'
+ dish=S.dishes[S.selected];for(let it of dish.items){let k=keyOf(it),p=products16[k],v=S.pantry[k];if(p&&!v&&it.price==null)it.p=p[3];if(v){it.p=v.pack??it.p;it.stock=v.stock??it.stock;it.price=v.cost??it.price}}$('dish').innerHTML=S.dishes.map((d,i)=>'<option value="'+i+'">'+esc(d.name)+'</option>').join('');$('dish').value=S.selected;$('portions').value=dish.servings
+ recipePhoto();film16(dish);$('description').innerHTML='<p>For this meal. Enter the amount you have, the size of a pack you found, and its price in USD.</p><p class="small">Sizes are editable examples. Prices start blank. No store inventory is assumed.</p>'
  $('basket').replaceChildren()
  dish.items.forEach((it,j)=>{
  let d=document.createElement('div');d.className='foodrow'
@@ -355,15 +355,15 @@ function shop(){
  const {packs,left,short}=calc(it),total=it.price==null?null:packs*Math.round(it.price*100)
  if(packs&&total==null)unknown++
  subtotal+=total||0
- let line=packs?packs+' × '+it.p+' '+it.u+' · '+it.n:it.n+' · already covered'
- let note=packs?'Short '+num(short)+' '+it.u+' · '+num(left)+' '+it.u+' left after cooking · '+(total==null?'price needed':money(total)):'No purchase needed'
- lines.push((it.got?'[x] ':'[ ] ')+line+' — '+note)
- let d=document.createElement('div');d.className='foodrow';d.innerHTML='<label>'+(packs?'<input type=checkbox '+(it.got?'checked':'')+'> ':'')+'<strong>'+esc(line)+'</strong></label><p class="small">'+esc(note)+'</p>'
- if(packs){d.querySelector('input').onchange=e=>{it.got=e.target.checked;shop();save()};d.insertAdjacentHTML('beforeend',ext('https://www.google.com/search?q='+encodeURIComponent(it.n+' '+it.p+it.u+' grocery Boston'),'Compare packages'))}
+ let line=packs16(it,packs)+' · '+it.n+(pack16(it)?' · '+pack16(it)[1]:'')
+ lines.push((it.got?'[x] ':'[ ] ')+line)
+ let d=document.createElement('div');d.className='foodrow buy16'
+ const photo=product16(it,packs);d.append(photo)
+ if(packs){let check=document.createElement('input');check.type='checkbox';check.checked=!!it.got;check.setAttribute('aria-label','Picked up '+it.n);check.onchange=()=>{it.got=check.checked;shop();save()};d.prepend(check)}
  $('shop').append(d)
  }
  let label=unknown?'Priced subtotal · '+unknown+' unpriced':'Basket estimate · before taxes and fees'
- $('total').innerHTML='<div class="cash">'+money(subtotal)+'</div><p>'+label+'</p>'
+ $('total').innerHTML='<div class="cash">'+(unknown&&!subtotal?'Prices not entered':money(subtotal))+'</div><p>'+label+'</p>'
  $('list').onclick=()=>plain([dish.name+' · '+dish.servings+' servings',...lines,label+' '+money(subtotal)].join('\n'),'Market-list.txt')
 }
 $('portions').onchange=e=>{dish.servings=Math.max(1,Math.min(16,Math.round(+e.target.value)||1));dish.items.forEach(i=>i.got=false);food();save()}
@@ -426,7 +426,7 @@ async function boot(){
  await openLecture(S.sessions.find(l=>l.id===S.current)||S.sessions[0])
  living.setup();desk10.setup();select9.setup();setup();food();day();stories()
  $('startup').hidden=true
- try{startMap();geo()}catch(e){flat();pins()}if(!map)try{flatMap()}catch(e){flat()}initRoutes();climate.start();skyline9();aerial10.setup();simplify12.setup();personal13.setup()
+ try{startMap();geo()}catch(e){flat();pins()}if(!map)try{flatMap()}catch(e){flat()}initRoutes();climate.start();skyline9();aerial10.setup();simplify12.setup();personal13.setup();const layerPanel=document.querySelector('.mapOptions12');if(layerPanel&&document.querySelector('.secondary16'))layerPanel.append(document.querySelector('.secondary16'))
 }
 
 ;
@@ -509,7 +509,7 @@ function day(){
  const d=document.createElement('div');d.className='entry'
  d.innerHTML='<div class="agenda"><time>'+esc(i.start||'Anytime')+'</time><label><input type="checkbox"> <b>'+esc(i.name)+'</b></label><small>'+i.minutes+' min'+(i.cost==null?'':' · '+money(i.cost))+'</small></div><details><summary>Edit</summary><div class="row"><label>Start <input type="time"></label><label>Minutes <input type="number" min="1" max="1440"></label><label>Estimate $ <input type="number" min="0" step=".01"></label></div></details>'
  const [check,t,m,price]=d.querySelectorAll('input');check.checked=i.done;t.value=i.start;m.value=i.minutes;price.value=i.cost==null?'':i.cost/100
- check.onchange=()=>{i.done=check.checked;balance();suggest();save()}
+ check.onchange=()=>{i.done=check.checked;balance();suggest();tidyDay();save()}
  t.onchange=()=>{i.start=t.value;day();save()}
  m.onchange=()=>{m.value=i.minutes=Math.min(1440,Math.max(1,Math.round(+m.value)||1));day();save()}
  price.onchange=()=>{i.cost=price.value?Math.max(0,Math.round(+price.value*100)):null;day();save()}
@@ -589,8 +589,8 @@ function setup(){
 const marketLinks=()=>ext(shopURL,'Star Market · 1065 Commonwealth Ave')+' · '+ext('https://www.starmarket.com/','Pickup or delivery')+' · '+ext('https://www.ubereats.com/','Order dinner')
 const keyOf=i=>i.n.trim().toLowerCase()+'|'+i.u.trim().toLowerCase()
 function quoteItem(i){
- const v=S.pantry[keyOf(i)]||{},sample=prices[i.n]
- return {pack:v.pack??i.p,cost:v.cost??i.price??sample?.[1],stock:v.stock??i.stock}
+ const v=S.pantry[keyOf(i)]||{},sample=prices[i.n];if(!v.pack&&products16[keyOf(i)]&&i.price==null)i.p=products16[keyOf(i)][3]
+ return {pack:v.pack??i.p,cost:v.cost??i.price??(pack16(i)?null:sample?.[1]),stock:v.stock??i.stock}
 }
 function orders(m,weeks){
  let pool=new Map()
@@ -628,7 +628,7 @@ if(!pool.size){let panel=document.createElement('div');panel.className='tray15';
  let list=[a.store,date,sum(runs.flat())]
  runs.forEach((rows,j)=>{
  let when=date+'-'+['01','08','15','22'][j],t=document.createElement('details');t.hidden=!rows.length;t.open=rows.length>0||!j||j===a.week;t.innerHTML='<summary>Trip '+(j+1)+' · week of '+when+' · '+sum(rows)+'</summary>';list.push('Week of '+when)
- for(let r of rows){let k=when+r.k+'-'+r.packs+'-'+r.pack,label=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.checked=!!a.checks[k];b.onchange=()=>{a.checks[k]=b.checked;save()};let line=r.i.n+' · '+r.packs+' × '+r.pack+' '+r.i.u+' · '+(r.total==null?'—':money(r.total));label.className='line';label.append(b,' '+line);t.append(label);list.push((b.checked?'[x] ':'[ ] ')+line)}
+ for(let r of rows){let k=when+r.k+'-'+r.packs+'-'+r.pack,label=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.checked=!!a.checks[k];b.onchange=()=>{a.checks[k]=b.checked;save()};let item={...r.i,p:r.pack},line=packs16(item,r.packs)+' · '+item.n+(pack16(item)?' · '+pack16(item)[1]:'');label.className='line buy16';label.append(b,product16(item,r.packs));t.append(label);list.push((b.checked?'[x] ':'[ ] ')+line)}
  if(rows.length){
  let linked=Object.entries(S.days).flatMap(([dateKey,d])=>d.items.filter(i=>i.month===date&&i.week===j&&i.action==='food'&&!i.done).map(item=>({dateKey,item,d})))[0]
  let controls=document.createElement('div'),dateInput=document.createElement('input')
@@ -727,6 +727,7 @@ function press(){refreshUI();living.status($('refreshDesk'));$("clipForm").hidde
  $('channels').replaceChildren(...['Daily','Sources','Boston','Campus','Sport','Art','Film','Books','Philosophy','Watch','History','Science','Learn','Food','For you','Archive','Saved','Hidden'].map(n=>{let b=btn(n,()=>{refreshId++;focusFeed=null;$('refreshStatus').textContent='';channel=n;$('findRead').value='';press()});if(channel===n)b.className='black';return b}))
  $('sources').innerHTML='Latest on source sites · '+Object.entries(desk).map(([n,u])=>ext(u,n)).join(' · ')
  let q=$('findRead').value.toLowerCase(),list=q?edition.filter(x=>(x.join(' ')+' '+(collection7.notes[x[4]]||S.feedNotes?.[x[4]]||'')).toLowerCase().includes(q)&&(channel!=='Saved'||S.reading[x[4]]==='Saved')):focusFeed?focusFeed.filter(x=>S.reading[x[4]]!=='Hidden'):channel==='For you'?curated():edition.filter(x=>x[0]===channel?S.reading[x[4]]!=='Hidden':S.reading[x[4]]===channel)
+ if(channel==='Daily')return library16(q)
  if(channel==='Sources'){$('sources').replaceChildren();return wire11.render(q)}
  if(wire11.groups[channel]||['Watch','Learn'].includes(channel))$('refreshDesk').prepend(btn('Choose sources',()=>wire11.open(channel==='Watch'?'Video · engineering':channel==='Learn'?'Physics explained':channel)))
  if(['Daily','Archive','Watch','History','Learn','Sport','Food'].includes(channel)){fieldbook.extraList(q);return}
@@ -826,7 +827,7 @@ const groups=[
  ['Transit','TrainFront',/station|subway|tram_stop|bus_stop/],
  ['Parks','Trees',/park$|garden|viewpoint|playground/],
  ['Saved','Bookmark',/$^/]]
-let visibleGroups=new Set(['Study','Fun','Markets','Saved']),tilted=true,terrain=false
+let visibleGroups=new Set(['Study','Fun','Markets','Saved']),tilted=false,terrain=false
 const featured=[['Coolidge Corner Theatre','cinema',-71.1227,42.34244,'https://coolidge.org/films','Browse showtimes or pair a screening with a science talk. Compare how the speaker’s framing changes your reading of the film.'],['Agganis Arena','stadium',-71.11773,42.35222,'https://www.agganisarena.com/events-tickets/calendar/','Check event dates, start times and tickets before heading to West Campus.'],['Star Market','supermarket',-71.12356,42.35272,shopURL,'Compare pack sizes against the monthly list before buying. Verify the entrance at 1065 Commonwealth Avenue.'],['Warren Towers','student housing',-71.1045,42.3493,'https://www.bu.edu/housing/','Check residence options with BU Housing. Availability is not shown here.'],['Student Village','student housing',-71.1173,42.3535,'https://www.bu.edu/housing/','Compare West Campus residence options near FitRec and Agganis.']].map(([n,a,x,y,u,info])=>({n,a,x,y,u,info}))
 sites.push(...featured)
 function venue(p){
@@ -849,11 +850,11 @@ function labels(){
  pts.push(...poi)
  let names=new Set()
  for(let p of pts){
- if(markers.length>=(innerWidth<700?7:15))break
+ if(markers.length>=(innerWidth<700?4:9))break
  if(!bounds.contains([p.x,p.y])||names.has(p.n))continue
  let g=S.places.includes(p)?groups.at(-1):groups.find(x=>x[2].test(p.a)||x[0]==='Housing'&&x[2].test(p.n))
  if(!g||!visibleGroups.has(g[0]))continue
- let {x,y}=map.project([p.x,p.y]);if(occupied.some(([a,b])=>Math.abs(a-x)<157&&Math.abs(b-y)<46))continue
+ let {x,y}=map.project([p.x,p.y]);if(occupied.some(([a,b])=>Math.abs(a-x)<184&&Math.abs(b-y)<64))continue
  occupied.push([x,y]);names.add(p.n)
  let b=btn('',()=>pick(p));b.className='poiTag';b.title=p.n+' · '+p.a
  let icon=document.createElement('i');icon.dataset.lucide=p.a==='cinema'?'film':p.a==='stadium'?'trophy':g[1];b.insertAdjacentHTML('afterbegin',aerial10.thumb(p));b.append(icon,document.createTextNode(p.n))
@@ -876,7 +877,7 @@ function shapes(){
 }
 function geo(){
  if(!map)return
- layers();map.on('moveend',labels);map.on('idle',labels);map.on('style.load',shapes)
+ $('tilt').textContent='3D buildings';layers();map.on('moveend',labels);map.on('idle',labels);map.on('style.load',shapes)
  $('tilt').onclick=()=>{tilted=!tilted;$('tilt').textContent=tilted?'Flat buildings':'3D buildings';shapes();map.easeTo({pitch:tilted||terrain?58:0,zoom:tilted?Math.max(15,map.getZoom()):map.getZoom()})}
  $('relief').onclick=()=>{if(!terrain&&!confirm('Load terrain from AWS? Requested areas and your IP are visible to the tile provider.'))return;terrain=!terrain;$('relief').textContent=terrain?'Hide terrain':'Terrain';shapes();map.easeTo({pitch:tilted||terrain?58:0})}
  for(let [name,x,y,z] of [['New York',-73.98,40.75,13],['San Francisco',-122.42,37.77,13],['Mt Washington',-71.303,44.27,11],['Tokyo',139.76,35.68,13]])$('cities').append(btn(name,()=>{if(!online)$('streets').click();if(!online)return;focusAt(x,y,z);if(name==='Mt Washington'&&!terrain)$('relief').click()}))
@@ -954,7 +955,7 @@ for(const [name,info] of Object.entries(mealImages))photos["dish:"+name]=info
 function photo(key,alt,cls='',credit=false){
  if(/^cover-[0-9a-f-]{36}$/.test(key))return '<figure class="photo '+cls+'"><img alt="'+esc(alt)+'" data-cover="'+key+'"></figure>'
  let info=photos[key]||S.newsPics?.[key]
- const serving=info?.[0]?.startsWith('https://www.themealdb.com/images/media/meals/')
+ const serving=approved16.has(info?.[0])||info?.[0]?.startsWith('https://www.themealdb.com/images/media/meals/')
  if(!serving&&(!info||!(info[0].startsWith("https://i.ytimg.com/vi/")||/^(pics|media)\/[a-z0-9]+\.(webp|jpg)$|^https:\/\/media\.wbur\.org\//i.test(info[0]))))return ''
  if(!serving&&!allowedImages.has(info[0])&&!info[0].startsWith('https://media.wbur.org/')){
  let u=String(info[2]||''),vid=reels.code(u)
@@ -979,7 +980,7 @@ function menu(){
  return menuFilter==='All'||menuFilter==='World kitchen'&&d.description||menuFilter==='Saved'&&S.favorites.includes(j)||menuFilter==='Under 25 min'&&minutes<25||menuFilter==='Pasta'&&noodles.some(x=>x[1]===d.name)||menuFilter==='Pizza'&&/crust|flatbread/i.test(d.name)||menuFilter==='Rice & noodles'&&/rice|ramen|congee/i.test(d.name)
  })
  let priority=d=>['Margherita on a ready-made crust','Chili prawn linguine','Weeknight bean chili','Chicken fried rice','Chili ramen with egg','Fettuccine Alfredo'].indexOf(d.name)
- seq.sort((a,b)=>{let p=x=>!mealImages[x.d.name]&&!x.d.plate14?30:priority(x.d)<0?(photos[foodKey(x.d)]?10:20):priority(x.d);return p(a)-p(b)})
+ seq.sort((a,b)=>{const favorite=Number(S.favorites.includes(b.j))-Number(S.favorites.includes(a.j));if(favorite)return favorite;let p=x=>!mealImages[x.d.name]&&!x.d.plate14?30:priority(x.d)<0?(photos[foodKey(x.d)]?10:20):priority(x.d);return p(a)-p(b)})
  area.replaceChildren()
  for(let {d,j,minutes,total,rows} of seq){
  let card=document.createElement('article'),saved=S.favorites.includes(j),k=foodKey(d)
@@ -1027,7 +1028,7 @@ function drawPress(list){
  let host=$('storiesList');host.replaceChildren()
  let front=!$('findRead').value&&!focusFeed&&!['Saved','Hidden'].includes(channel)
  let lead=front?list.find(x=>photos[x[4]]||S.newsPics[x[4]]):null
- if(lead)list=[lead,...list.filter(x=>x!==lead)]
+ list.sort((x,y)=>Number(!!photos[y[4]])-Number(!!photos[x[4]]));if(lead)list=[lead,...list.filter(x=>x!==lead)]
  for(let item of list){
  let [g,s,date,title,url]=item,v=S.reading[url],el=document.createElement('article'),pic=photo(url,title)
  el.className='story'+(lead===item?' front':'')+(pic?' illustrated':'')
@@ -1155,14 +1156,14 @@ function showRoute(r){
  monthly()
  if(view==='trip')all('#trips details').forEach((el,j)=>{el.open=j===r.week;if(el.open)requestAnimationFrame(()=>el.scrollIntoView({block:'center'}))})
  }}
- if(n==='class'){
+ if(n!=='food'||view!=='recipe')$('film16')?.remove();if(n==='class'){
  let l=S.sessions.find(x=>x.id===r.lecture)
  if(l&&l!==L&&!hold())openLecture(l)
  switcher('lTabs',[[null,'Notes'],['paper','Paper'],['review','Transcript'],['research','Research'],['practice','Practice']],view||null)
  lectureDesk.route(view);$('quickView').hidden=!!view;$('readView').hidden=view!=='review';$('boardView').hidden=view!=='paper'
  }
  if(n==='atlas'){
- $('carry').hidden=view!=='markets';map?.resize();leaflet?.invalidateSize();flatLabels()
+ $('carry').hidden=view!=='markets';map?.resize();leaflet?.invalidateSize();flatLabels();aerial10.start()
  }
  if(n==='news')press()
  scrollTo(0,r.scroll||0)
@@ -1707,7 +1708,7 @@ function researchPhoto(active,origin){
 }
 function story([g,s,d,title,url]){
  let q=title.includes('Tender Loving Care')?'What changes when the camera finally moves? Compare the distance between the women with your distance from them.':''
- return {title,url,key:url,tag:[g,s,d].join(' · '),body:notes[url]||S.feedNotes?.[url]||'Citation only. Open the source to check its argument and evidence.',q,kind:'News'}
+ return {title,url,key:url,note10:'Archive guide · '+s,tag:[g,s,d].join(' · '),body:notes[url]||S.feedNotes?.[url]||'Citation only. Open the source to check its argument and evidence.',q,kind:'News'}
 }
 function fill(x,box){
  box.append(text('div','meta',x.tag))
@@ -2211,35 +2212,44 @@ const bounds=[corner(0,0),corner(12,0),corner(12,6),corner(0,6)]
 function pixel(p){return [((p.x+180)*size/360-left)*256,((1-Math.asinh(Math.tan(p.y*Math.PI/180))/Math.PI)*size/2-top)*256]}
 const inside=([x,y])=>x>=0&&x<w&&y>=0&&y<h
 let active=false,layer,button,restore=false
+const service='https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/orthos2023/MapServer/tile/{z}/{y}/{x}'
+let started=false
 function apply(){
- if(!map||!active||map.getLayer('aerial10'))return
+ if(!map||!active||map.getLayer('aerial10')||!map.getSource('earth')&&!map.isStyleLoaded())return
+ let before=map.getLayer('heights')?'heights':undefined
+ if(!map.getSource('mass16'))map.addSource('mass16',{type:'raster',tiles:[service],tileSize:256,bounds:[-73.52,41.23,-69.93,42.89],minzoom:9,maxzoom:18,attribution:'<a href="https://www.mass.gov/info-details/massgis-data-2023-aerial-imagery">MassGIS · Spring 2023</a>'})
  if(!map.getSource('campusPhotos'))map.addSource('campusPhotos',{type:'image',url:file,coordinates:bounds})
- map.addLayer({id:'aerial10',type:'raster',source:'campusPhotos',paint:{'raster-fade-duration':0}},map.getLayer('heights')?'heights':undefined)
+ map.addLayer({id:'aerial10',type:'raster',source:'campusPhotos',minzoom:12,paint:{'raster-fade-duration':0}},before)
+ map.addLayer({id:'regional16',type:'raster',source:'mass16',minzoom:9,paint:{'raster-fade-duration':180}},before)
+}
+function toggle(){
+ active=!active
+ button.textContent=active?'Streets':'Aerial'
+ $('mapstate').textContent=active?'MassGIS · Spring 2023 · Massachusetts':offlineLabel
+ if(active){
+ if(leaflet){
+ layer=window.L.layerGroup([window.L.imageOverlay(file,[bounds[0].slice().reverse(),bounds[2].slice().reverse()]),window.L.tileLayer(service,{minZoom:9,maxZoom:18,bounds:[[41.23,-73.52],[42.89,-69.93]],attribution:'MassGIS · 2023'})]).addTo(leaflet)
+ }else{if(tilted)$('tilt').click();apply()}
+ }else if(leaflet)layer?.remove()
+ else for(let id of ['regional16','aerial10'])if(map.getLayer(id))map.removeLayer(id)
 }
 function setup(){
  if(!leaflet&&!map)return
- button=btn('BU aerial · 2023',()=>{
- if(map&&!map.isStyleLoaded()&&!map.getSource('boston')&&!map.getSource('openmaptiles'))return toast('Wait for the map to load.')
- active=!active
- button.textContent=active?'Hide aerial · MassGIS 2023':'BU aerial · 2023'
- button.setAttribute('aria-pressed',active)
- if(active){
- let c=(leaflet||map).getCenter(),p={x:c.lng,y:c.lat}
- if(!inside(pixel(p)))p={x:-71.108,y:42.35}
- restore=leaflet?$('tilt').textContent==='Flat buildings':tilted
- if(restore)$('tilt').click()
- if(leaflet){
- layer=window.L.imageOverlay(file,[bounds[0].slice().reverse(),bounds[2].slice().reverse()],{attribution:'MassGIS · Spring 2023'}).addTo(leaflet)
- leaflet.setView([p.y,p.x],Math.max(16,leaflet.getZoom()))
- }else{apply();map.easeTo({center:[p.x,p.y],zoom:Math.max(16,map.getZoom()),pitch:0})}
- }else{
- if(leaflet)layer?.remove()
- else if(map.getLayer('aerial10'))map.removeLayer('aerial10')
- if(restore&&(leaflet?$('tilt').textContent==='3D buildings':!tilted))$('tilt').click()
- }
- })
- document.querySelector('.compass').prepend(button)
+ button=btn('Aerial',toggle)
+ const dock=document.querySelector('.compass')
+ dock.prepend(button)
+ const controls=document.querySelector('.mapOptions12')||$('layers').parentElement
+ let extra=document.createElement('div');extra.className='quick secondary16'
+ for(let id of ['world','campus','streets','relief'])extra.append($(id))
+ $('cities').after(extra)
  map?.on('style.load',apply)
+ map?.on('error',e=>{if(e.sourceId==='mass16')$('mapstate').textContent='Some aerial tiles unavailable · campus image retained'})
+}
+function start(){
+ if(!button||started)return
+ started=true
+ if(map){map.jumpTo({zoom:15.25,pitch:0,bearing:0});map.resize()}
+ button.click()
 }
 function detail(p,entry){
  if(!inside(pixel(p)))return
@@ -2265,7 +2275,7 @@ function thumb(p){
  const k=p.photo||venuesByName[p.n],src=photos[k]?.[0]
  return allowedImages.has(src)&&/^(pics|media)\//.test(src)?'<img class="marker10" alt="" src="'+esc(src)+'">':''
 }
-return {setup,detail,thumb,pixel,bounds}
+return {setup,start,detail,thumb,pixel,bounds}
 })()
 
 ;
@@ -3151,7 +3161,7 @@ function tidyCard(a){
  break}
  icons15(a)
 }
-function tidyPress(){
+function tidyPress(){filters16();
  shelf15();$('news').dataset.channel=channel
  for(const a of $('storiesList').querySelectorAll('article.journal,article.story'))tidyCard(a)
  for(let el of $('storiesList').querySelectorAll('.sources10,.sub13')){if(channel!=='Sources')el.hidden=true}
@@ -3165,7 +3175,7 @@ function tidyPress(){
  }
  for(let b of $('storiesList').querySelectorAll(':scope > button'))if(/World news & source settings|Choose video channels/.test(b.textContent))b.hidden=true
 }
-function tidyDay(){
+function tidyDay(){focus16();
  icons15($('plans'));icons15($('addTask'));icons15($('exploreHead'))
  for(let b of $('plans').querySelectorAll('.quick>a'))icon15(b,'arrow-up-right',b.textContent)
  for(let b of $('plans').querySelectorAll('.agenda b'))b.textContent=b.textContent.replace(/^Sample · /,'')
@@ -3233,6 +3243,143 @@ function views15(bounds){
  if(row.dataset.sig===sig)return
  row.dataset.sig=sig;row.hidden=!near.length
  row.replaceChildren(...near.map(p=>{const b=btn('',()=>pick(p));b.innerHTML=photo(p.photo||venuesByName[p.n],p.n);b.append(document.createTextNode(p.n));return b}))
+}
+
+function place16(p){
+ const aside=$('atlas').querySelector('aside'),host=$('detail'),entry=host.querySelector('.entry'),trail=host.querySelector('.trail')
+ if(!entry||!trail)return
+ const close=btn('',()=>{host.replaceChildren();aside.classList.remove('selected16');aside.scrollTop=0;selectedPlace=null})
+ icon15(close,'x','Close place')
+ let head=document.createElement('div');head.className='placeHead16';head.append(entry.querySelector('h2'),close)
+ const save=entry.querySelector('#savepin,#delpin')
+ if(save){icon15(save,'star',save.id==='savepin'?'Save place':'Remove saved place');save.classList.toggle('active15',save.id==='delpin');head.insertBefore(save,close)}
+ entry.prepend(head)
+ const links=entry.querySelector('.row')
+ let add=trail.querySelector('button')
+ if(add){icon15(add,'calendar-plus','Add to My day');links.append(add)}
+ for(let a of links.querySelectorAll('a'))if(a.textContent.includes('Street View'))a.textContent='Street View ↗'
+ const info=entry.querySelector('.placePic')
+ if(info)head.after(info)
+ const other=entry.querySelector('p:has(a[href*="travelmode"])')
+ if(other){other.className='routes16';links.after(other)}
+ let crop=entry.querySelector('.crop10')
+ if(crop&&info)trail.append(crop)
+ if(crop&&!info)head.after(crop)
+ let text=entry.querySelectorAll(':scope > p:not(:has(a))')
+ for(let t of text)if(t.textContent.trim()===p.a)head.after(t)
+ if(!p.n||/^(Selected point|Building footprint)$/.test(p.n)){let q=document.createElement('small');q.textContent='Coordinates only · building identity not verified';head.after(q)}
+ aside.classList.add('selected16');aside.scrollTop=0
+}
+const products16={
+'penne|g':[22,'Barilla Penne','box',454],'fettuccine|g':[19,'Barilla Fettuccine','box',454],
+'crushed tomatoes|g':[24,'Hunt’s Crushed Tomatoes','can',794],
+'chili flakes|g':[18,'McCormick Crushed Red Pepper','jar',131],
+'cooking oil|ml':[7,'Signature Select Canola Oil','bottle',710],
+'butter|g':[21,'Land O Lakes Unsalted Butter','box',454],
+'parmesan|g':[1,'Kraft Grated Parmesan','jar',227],
+'grated cheese|g':[0,'Kraft Parmesan, Romano & Asiago','jar',227],
+'tapioca starch|g':[9,'Bob’s Red Mill Tapioca Flour','bag',454],
+'olive oil|ml':[16,'Bertolli Smooth Extra Virgin','bottle',500],
+'eggs|each':[14,'Lucerne Large Eggs · 12','carton',12],
+'egg|each':[14,'Lucerne Large Eggs · 12','carton',12],
+'milk|ml':[5,'Lucerne Milk · ½ gallon','carton',1893],
+'salt|g':[4,'Morton Iodized Salt','carton',737]
+}
+function pack16(i){let a=products16[keyOf(i)];return a&&a[3]===i.p?a:null}
+function packs16(i,n){
+ const match=pack16(i)
+ return n?(n+' × '+(match?match[2]:i.u==='each'&&i.p===1?'piece':'pack')):'In stock'
+}
+function product16(i,count){
+ const p=pack16(i),box=document.createElement('div')
+ box.className='sku16'
+ const words=document.createElement('div')
+ let name=document.createElement('strong');name.textContent=i.n
+ words.append(name,document.createElement('br'),document.createTextNode(p?p[1]:i.u==='each'&&i.p===1?'Sold individually':'Example size · check the shelf'))
+ let link=Object.assign(document.createElement('a'),{href:p?shoplinks16[p[0]]:'https://www.starmarket.com/shop/search-results.html?q='+encodeURIComponent(i.n),target:'_blank',rel:'noopener noreferrer',referrerPolicy:'no-referrer'})
+ if(p){const pic=new Image();pic.alt=p[1];pic.loading='lazy';pic.referrerPolicy='no-referrer';pic.src='https://images.albertsons-media.com/is/image/ABS/'+link.href.split('/').pop()+'?wid=300&hei=300';pic.onerror=()=>link.textContent='Product ↗';link.append(pic)}
+ else link.textContent='Search ↗'
+ const qty=document.createElement('strong');qty.textContent=packs16(i,count)
+ box.append(link,words,qty);return box
+}
+const video16={'Penne arrabbiata':['1uH7Fms28AM','Penne all’arrabbiata · Vincenzo’s Plate'],'Fettuccine Alfredo':['Sk9HCxfIREo','Alfredo alla Scrofa · Rome'],'Pão de queijo':['77jjn6JPGRM','Brazilian cheese bread · blender method'],'Hummus bi tahini':['WQlMXudBGT4','Hummus · Inspired Taste'],'Lemon tahini hummus':['WQlMXudBGT4','Hummus · Inspired Taste'],'Onigiri with salted plum':['hjfPFK4bCog','Japanese rice balls · shaping'],'Pa amb tomàquet':['nFoQ5K-7_24','Catalan tomato bread'],'Arepas de queso':['LRAZfDiet9Y','Colombian cheese arepas'],'Nigerian-style jollof rice':['Fi7Ezhfob_U','Nigerian party jollof rice']}
+function film16(d){
+ $('film16')?.remove();let v=video16[d.name],box=document.createElement('div');box.id='film16'
+ if(v){let link='https://www.youtube.com/watch?v='+v[0]
+ let cover=btn('',()=>{let frame=document.createElement('iframe');frame.title=v[1];frame.src='https://www.youtube-nocookie.com/embed/'+v[0]+'?autoplay=1';frame.allow='autoplay; fullscreen; picture-in-picture';frame.referrerPolicy='strict-origin-when-cross-origin';cover.replaceWith(frame)})
+ cover.className='screen15';cover.setAttribute('aria-label','Play '+v[1]);cover.innerHTML='<img loading="lazy" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg"><span>▶</span>'
+ box.append(cover);box.insertAdjacentHTML('beforeend',ext(link,v[1])+'<p class="small">Technique reference · ingredients may differ.</p>')
+ }else box.innerHTML=ext('https://www.youtube.com/results?search_query='+encodeURIComponent(d.name+' cooking technique'),'Find a cooking demonstration')
+ $('steps').after(box)
+}
+
+const shoplinks16={"0": "https://www.starmarket.com/shop/pd/kraft-grated-parmesan-romano-and-asiago-cheese-shaker-8-oz-bottle-8-oz/971259101", "1": "https://www.starmarket.com/shop/pd/kraft-grated-parmesan-cheese-shaker-bottle-8-oz/971259099", "4": "https://www.starmarket.com/shop/pd/morton-salt-iodized-26-oz/114100009", "5": "https://www.starmarket.com/shop/pd/lucerne-milk-half-gallon-container-may-vary/136010013", "7": "https://www.starmarket.com/shop/pd/signature-select-oil-canola-100-percent-pure-24-fl-oz/115150189", "9": "https://www.starmarket.com/shop/pd/bobs-red-mill-finely-ground-tapioca-flour-16-oz/960321353", "14": "https://www.starmarket.com/shop/pd/lucerne-farms-eggs-large-12-ct-packaging-may-vary/138350084", "16": "https://www.starmarket.com/shop/pd/bertolli-smooth-extra-virgin-olive-oil-16-9-fz/970010317", "18": "https://www.starmarket.com/shop/pd/mccormick-crushed-red-pepper-4-62-oz/960306984", "19": "https://www.starmarket.com/shop/pd/barilla-fettuccine-pasta-16-oz/128200313", "21": "https://www.starmarket.com/shop/pd/land-o-lakes-unsalted-butter-in-half-sticks-pack-8-1-lb/960072363", "22": "https://www.starmarket.com/shop/pd/barilla-penne-pasta-16-oz/128200571", "24": "https://www.starmarket.com/shop/pd/hunts-crushed-tomatoes-28-oz/121300053"}
+const art16={"0": "https://www.bu.edu/files/2026/12/nemo2.jpg", "6": "https://www.bu.edu/files/2026/11/social-fall-23-1580-STOCK-123.jpg", "1": "https://www.bu.edu/files/2026/12/common-lights-social.jpg", "5": "https://www.bu.edu/files/2026/12/invention-social.jpg", "2": "https://www.bu.edu/files/2026/12/compsocial.jpg", "4": "https://www.bu.edu/files/2024/12/quincy-market-tree-social.jpg", "3": "https://www.bu.edu/files/2026/04/social-24-1159-CAMPUSSTOCK-015.jpg", "8": "https://www.bu.edu/files/2026/12/DHS_social.jpg", "16": "https://www.bu.edu/files/2026/12/fest-social.jpg", "10": "https://www.bu.edu/files/2026/12/Biennale-social.jpg", "14": "https://www.bu.edu/files/2026/10/votecov_social.jpg", "7": "https://www.bu.edu/files/2026/09/22-1623-AERIAL-1091-soc.jpg", "9": "https://www.bu.edu/files/2026/12/dune-social.jpg", "11": "https://www.bu.edu/files/2026/12/carol1social.jpg", "21": "https://www.bu.edu/files/2026/09/crop-26-1458-CHAT-022.jpg", "18": "https://www.bu.edu/files/2026/10/social-BU-TEAM-UP-GROUP-PHOTO-1.jpg", "13": "https://www.bu.edu/files/2026/12/election_social.jpg", "22": "https://www.bu.edu/files/2026/09/crop-IMG_4733.jpg", "17": "https://www.bu.edu/files/2026/12/flu-social.jpg", "15": "https://www.bu.edu/files/2025/12/Science-Engineering-Library-feat.jpg", "12": "https://www.bu.edu/files/2026/11/social-bob-brown-1758-ALUMWE6-068.jpg", "19": "https://www.bu.edu/files/2025/07/25-1350-MIND-006-social.jpg", "25": "https://www.bu.edu/files/2026/12/mens-bb-social.jpg", "23": "https://www.bu.edu/files/2026/09/social-IMG_2018.jpg", "20": "https://www.bu.edu/files/2026/12/paws-social.jpg", "27": "https://www.bu.edu/files/2026/12/read14-social.jpg", "29": "https://www.bu.edu/files/2026/10/crop-26-1392-FROMETA-003.jpg", "26": "https://www.bu.edu/files/2026/12/womsoccer_social.jpg", "31": "https://www.bu.edu/research/files/2026/12/pexels-norma-mortenson-8457715-1200x630.jpg", "30": "https://www.bu.edu/files/2026/09/gilliam-leaders-07-yvette-cozier-16x9-1-soc.jpg", "32": "https://www.bu.edu/research/files/2026/12/pexels-cottonbro-5858855-1200x630.jpg", "28": "https://www.bu.edu/files/2026/12/crop-feat-5-Q-with-adnan-scott-michele.jpg", "34": "https://www.bu.edu/research/files/2026/12/pexels-shvets-production-8413209-1200x630.jpg", "35": "https://www.bu.edu/research/files/2026/07/iStock-1884425904_crop-1200x630.jpg", "24": "https://www.bu.edu/files/2026/12/rugby-social.jpg", "33": "https://www.bu.edu/research/files/2026/01/pexels-pavel-danilyuk-8382325-1200x630.jpg", "37": "https://www.bu.edu/research/files/2026/12/sasun-bughdaryan-376sJqPrWcQ-unsplash-1200x630.jpg", "38": "https://www.bu.edu/research/files/2026/12/pexels-danilo-henrique-417944895-15254712-1200x630.jpg", "43": "https://media.wbur.org/wp/2026/09/Apple_iPhone_26261496956672-1000x666.jpg", "42": "https://media.wbur.org/wp/2026/11/AP25015806534277-2048x1365.jpg", "39": "https://media.wbur.org/wp/2026/12/Still-1-_-Kate-OFlynn-Marion-Bailey-and-Alice-Bailey-Johnson-in-TENDER-LOVING-CARE-courtesy-Joseph-Lynn-_-\u00a9\ufe0f-Thin-Man-Films-Ltd-and-Bleecker-Street--2048x1367.jpg", "41": "https://media.wbur.org/wp/2026/12/John-Andrew-Morrison-and-Alaska-Thunderfuck-in-OH-MARY-First-National-Tour_photo-by-Evan-Zimmerman-for-MurphyMade-2048x1366.jpg", "45": "https://media.wbur.org/wp/2026/12/Large-EORDI-2020-01-13-YEARUP-BTS-70-1-1000x667.jpg", "46": "https://media.wbur.org/wp/2026/12/ICE_Shooting_Maine_Officer_26357538374558-1000x666.jpg", "49": "https://media.wbur.org/wp/2026/12/ella-bruccoleri-mary_6b2bea41601a0-1-2048x1366.jpg", "47": "https://media.wbur.org/wp/2026/12/GettyImages-2225551565-2048x1418.jpg", "44": "https://media.wbur.org/wp/2026/12/G20_Summit_Trump_26349831766153-1000x666.jpg", "48": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "40": "https://media.wbur.org/wp/2026/12/26-12_Festivus-3-2048x1365.jpg", "57": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "52": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "51": "https://media.wbur.org/wp/2026/12/kevin-woblick-439WmdedHVA-unsplash-2048x1365.jpg", "54": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "55": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "53": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "50": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "58": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "56": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "104": "https://www.sciencedaily.com/images/1920/tau-tangles-amyloid-beta-neuron-cells-in-brain-alzheimers-dementia.webp", "102": "https://www.sciencedaily.com/images/1920/guinea-baboons.webp", "99": "https://www.sciencedaily.com/images/1920/ai-cyborg-robot-whispering-secret-to-man.webp", "100": "https://www.sciencedaily.com/images/1920/apollo-17-harrison-schmitt-on-moon.webp", "103": "https://www.sciencedaily.com/images/1920/mediterranean-tsunami.webp", "101": "https://www.sciencedaily.com/images/1920/catfish-with-melanoma-cancer.webp", "109": "https://www.sciencedaily.com/images/1920/camp-century-ice-drilling.webp", "105": "https://www.sciencedaily.com/images/1920/woman-anti-aging-beauty-treatment-face-close-up.webp", "106": "https://www.sciencedaily.com/images/1920/worker-bees-feeding.webp", "110": "https://www.sciencedaily.com/images/1920/strong-flexible-transparent-wood.webp", "107": "https://www.sciencedaily.com/images/1920/ozone-hole-2026.webp", "116": "https://www.sciencedaily.com/images/1920/surreal-origin-of-life-on-earth.webp", "108": "https://www.sciencedaily.com/images/1920/lrd-and-globular-cluster.webp", "112": "https://www.sciencedaily.com/images/1920/bacteria-powered-computer-processor.webp", "117": "https://www.sciencedaily.com/images/1920/honey-bee-close-up.webp", "114": "https://www.sciencedaily.com/images/1920/organic-glow-in-the-dark-materials.webp", "111": "https://www.sciencedaily.com/images/1920/anatomy-vagus-nerve-digestive-system.webp", "113": "https://www.sciencedaily.com/images/1920/disintegrating-dna.webp", "115": "https://www.sciencedaily.com/images/1920/flame-based-mass-spectrometry.webp", "118": "https://www.sciencedaily.com/images/1920/priapulid-worm-priapulus-caudatus.webp", "122": "https://www.filmcomment.com/wp-content/uploads/post//1_Life-of-Jorge-Luis-Borges-768x432.jpg", "120": "https://www.filmcomment.com/wp-content/uploads/post//Best-Films-Countdown_FEATURE-768x512.jpg", "119": "https://www.filmcomment.com/wp-content/uploads/post//Gabriel-Over-the-White-House_FEATURE-768x432.jpg", "127": "https://www.filmcomment.com/wp-content/uploads/post//News-from-Home_FEATURE-768x561.jpg", "126": "https://www.filmcomment.com/wp-content/uploads/post/The-Debut_FEATURE-768x415.jpg", "121": "https://www.filmcomment.com/wp-content/uploads/post//Dreamed-Adventure-1_FEATURE-768x432.jpg", "123": "https://www.filmcomment.com/wp-content/uploads/articles//5_Once-Upon-a-Time-in-Harlem_WEB-768x432.jpg", "124": "https://www.filmcomment.com/wp-content/uploads/post/best-films-of-2026/Best-Films-of-2026_FEATURE-768x640.jpg", "130": "https://www.filmcomment.com/wp-content/uploads/post/Artificial_FEATURE-768x512.jpg", "125": "https://www.filmcomment.com/wp-content/uploads/post/Clarissa_FEATURE-1-768x415.jpg", "132": "https://www.filmcomment.com/wp-content/uploads/post//Adachi_FEATURE-768x427.jpg", "133": "https://www.filmcomment.com/wp-content/uploads/post//The-Wayfinders_FEATURE-2-768x432.jpg", "129": "https://www.filmcomment.com/wp-content/uploads/post//You-Can-See-Everything_FEATURE-768x432.jpg", "128": "https://www.filmcomment.com/wp-content/uploads/post//Once-upon-a-time-in-Harlem_FEATURE-768x513.jpg", "131": "https://www.filmcomment.com/wp-content/uploads/post//Nitrate-Kisses_FEATURE-768x581.jpg", "138": "https://www.filmcomment.com/wp-content/uploads/post/Ink_FEATURE-768x512.jpg", "134": "https://www.filmcomment.com/wp-content/uploads/post//Naza_FEATURE-768x394.jpg", "137": "https://www.filmcomment.com/wp-content/uploads/post/Oasis_FEATURE-768x512.jpg", "136": "https://www.filmcomment.com/wp-content/uploads/post/Bunker_FEATURE-768x432.jpg", "135": "https://www.filmcomment.com/wp-content/uploads/post/Queer-Edward_FEATURE-768x614.jpg", "141": "https://s26162.pcdn.co/wp-content/uploads/2026/12/Screenshot-2026-12-21-at-1.39.07-PM.png", "139": "https://s26162.pcdn.co/wp-content/uploads/2026/12/austenemma.jpg", "145": "https://s26162.pcdn.co/wp-content/uploads/2026/12/beatrixpotter1.jpg", "146": "https://s26162.pcdn.co/wp-content/uploads/2026/12/popular-lit-hub.jpg", "140": "https://s26162.pcdn.co/wp-content/uploads/2026/12/staff-favorite-stories-2026-copy.jpg", "143": "https://s26162.pcdn.co/wp-content/uploads/2026/12/lowdown.jpg", "144": "https://s26162.pcdn.co/wp-content/uploads/2026/12/kierkegaard-cooley-nhl.jpg", "142": "https://s26162.pcdn.co/wp-content/uploads/2026/12/nathaniel-hawthorne.png", "149": "https://dailynous.com/wp-content/uploads/2022/01/miniheap-7-darkmode-compatible-1024x622.png", "157": "https://dailynous.com/wp-content/uploads/2022/01/miniheap-7-darkmode-compatible-1024x622.png", "150": "https://dailynous.com/wp-content/uploads/2026/12/Sidgwick-Henry-smiling.jpg", "151": "https://dailynous.com/wp-content/uploads/2026/12/Fortescue-Brickdale-Eleanor-Gather-Ye-Rosebuds-Mirror-Book-2.jpg", "153": "https://dailynous.com/wp-content/uploads/2026/12/graham-staffel.png", "147": "https://s26162.pcdn.co/wp-content/uploads/2026/12/bridge.png", "148": "https://s26162.pcdn.co/wp-content/uploads/2026/12/restaurant-dish-meal-food-produce-breakfast-83837-pxhere.com-1.jpg", "152": "https://dailynous.com/wp-content/uploads/2026/12/plantinga-alvin.jpg", "156": "https://dailynous.com/wp-content/uploads/2026/09/weekly-update-logo-2023.png", "158": "https://dailynous.com/wp-content/uploads/2026/01/blueprint-keyboard.jpg", "154": "https://dailynous.com/wp-content/uploads/2026/12/pangram-100-human.png", "155": "https://dailynous.com/wp-content/uploads/2026/12/stanley-AI-analytic-philosophers.png"}
+for(let [n,url] of Object.entries(art16)){let v=edition[n];if(v)photos[v[4]]=[url,v[1]+' · publisher image',v[4]]}
+const approved16=new Set(Object.values(art16))
+const event16={kind:'News',topic:'Boston',source:'Boston Transportation',tag:'Boston · City advisory updated Dec 23, 2026',title:'A parade turns a street into a room',key:'bld5',url:'https://www.boston.gov/news/traffic-advisory-first-night-boston-2027',body:'On December 31 the First Night parade assembles at Copley Square at 4 pm and leaves at 6 pm. It follows Dartmouth and Boylston before turning onto Charles Street toward Boston Common. The city closes Charles Street to traffic from 5 to 8 pm. All times are local.',q:'Try tracing the same route as a pedestrian and as a passenger. Which crossing would you avoid an hour before the parade?',note10:'City notice · photograph shows Boston Common, not the event'}
+function library16(q){
+ const archive=edition.map(v=>({...fieldbook.story(v),topic:v[0],source:v[1],note10:'Archive guide · '+v[1]}))
+ const catalogue=[...living.list,...select9.permanent,...explore14.additions,...reels.data,...desk10.rows,...(S.history8||[]),...archive]
+ let mix=[event16,archive[39],reels.data.find(x=>x.code==='oz49vQwSoTE'),archive[80],archive[0],select9.permanent[0],...living.list.filter(x=>['Food','Learn'].includes(x.kind)),archive[144],...explore14.additions.slice(0,1)]
+ const groups=new Map()
+ for(let x of catalogue){let k=x.kind==='News'?x.topic:x.kind;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
+ for(let i=0;i<Math.max(...Array.from(groups.values(),a=>a.length));i++)for(let a of groups.values())if(a[i])mix.push(a[i])
+ const rows=reels.distinct(mix.filter(x=>x&&x.url&&S.reading[x.url]!=='Hidden'&&!wire11.muted(x)&&[x.title,x.body,x.tag,x.q].join(' ').toLowerCase().includes(q)))
+ const host=$('storiesList');host.replaceChildren()
+ let index=0,more=btn('Show more',page)
+ function page(){more.remove();let end=Math.min(index+14,rows.length)
+ for(;index<end;index++){const x=rows[index],a=document.createElement('article');a.className='journal';fieldbook.show(x,a,press);host.append(a);tidyCard(a)}
+ if(index<rows.length)host.append(more)}
+ page();if(!rows.length)host.textContent='No matches in this library.'
+}
+function filters16(){
+ let row=$('channels'),all=Array.from(row.children)
+ let topics=document.createElement('select');topics.setAttribute('aria-label','Filter Discover')
+ let direct=['Daily','Watch','Saved','Sources']
+ for(let el of all){let name=el.textContent;if(name==='Today')name='Daily'
+ if(name==='Daily')el.textContent='All'
+ if(name==='Daily'||!direct.includes(name))topics.add(new Option(name==='Daily'?'All topics':name,name,false,channel===name))
+ if(!direct.includes(name))el.remove()
+ }
+ const daily=all.find(x=>x.textContent==='All')
+ if(daily)row.prepend(daily)
+ topics.onchange=()=>{channel=topics.value;focusFeed=null;$('findRead').value='';press()}
+ row.insertBefore(topics,row.querySelector('button:nth-of-type(2)'))
+ if(channel==='Watch'){
+ const list=$('storiesList'),bar=list.querySelector('.lane14')
+ if(bar){
+ const known=new Set(subscriptionCatalog13.map(c=>c.name)),selected=reels.distinct([...explore14.additions,...reels.data])
+ const from=selected.filter(x=>explore14.subscribed(x))
+ const outside=explore14.additions.filter(x=>!explore14.subscribed(x))
+ let hint=document.createElement('p');hint.className='count16'
+ hint.textContent='Demo library · '+known.size+' sample channels · '+from.length+' videos from these channels · '+outside.length+' outside picks. Your private subscriptions stay off this site.'
+ bar.before(hint)
+ }}
+}
+function focus16(){
+ let date=$('dayDate').value,now=new Date(),todayKey=dateKey(),mins=now.getHours()*60+now.getMinutes()
+ let plan=today().items.filter(i=>!i.done&&i.start&&(date!==todayKey||toMin(i.start)+i.minutes>mins)).sort((a,b)=>toMin(a.start)-toMin(b.start))[0]
+ let hero=$('focus16')
+ if(!hero){hero=document.createElement('article');hero.id='focus16';$('day').querySelector('.split').before(hero)}
+ let p=plan?.place,loc=String(plan?.dest||plan?.name||'')
+ const key=plan?.recipe!=null?foodKey(S.dishes[plan.recipe]):p?.photo||(/Mugar/i.test(loc)?'mugarfacade12':/Coolidge/i.test(loc)?'coolidge':'bld7')
+ const example=!!plan?.mock
+ let title=plan?plan.name.replace(/^Sample · /,''):'An evening on the Common'
+ let when=plan?(example?'Sample schedule':date===todayKey?'On your schedule':'Selected date')+' · '+plan.start+' / '+plan.minutes+' min':'Boston · December 31, 2026 · City guide'
+ hero.innerHTML=(photo(plan?key:'bld5',title)||photo('bld7','BU campus'))+'<div><small>'+esc(when)+'</small><h2>'+esc(title)+'</h2><p></p><div class="quick"></div></div>'
+ hero.querySelector('p').textContent=plan?(plan.dest||''):'The parade leaves Copley at 6 pm. See which streets close before the first marchers arrive.'
+ if(plan&&key==='bld7'){
+ const cap=document.createElement('span');cap.className='credit16';cap.textContent='Campus view · BU Center for Computing & Data Sciences · 4300streetcar / CC BY 4.0';hero.append(cap)
+ hero.querySelector('img')?.setAttribute('alt','BU Center for Computing & Data Sciences')
+ }
+ const rail=hero.querySelector('.quick')
+ if(plan){
+ if(plan.recipe!=null)rail.append(btn('Open recipe',()=>cook(plan.recipe)))
+ else if(plan.action==='class')rail.append(btn('Open notebook',()=>classNotes(plan)))
+ if(plan.dest||p)rail.append(btn('Map',()=>{tab('atlas');if(p)pick({...p,n:p.n||title});else{$('place').value=plan.dest;$('lookup').requestSubmit()}}))
+ if(!rail.children.length)rail.append(btn('View schedule',()=>$('plans').scrollIntoView({block:'center'})))
+ }else rail.append(btn('Read the guide',()=>{channel='Daily';$('findRead').value='';tab('news')}))
 }
 
 boot().then(()=>{tidyDay();actions15();if(!S.demoOpened){S.demoOpened=true;if(!today().items.length)sample();save()}}).catch(e=>{warn('Startup interrupted. '+e.message);console.error(e)})

@@ -984,3 +984,70 @@ body [hidden]{display:none!important}
 #day #dailyRead .rail15{order:0}
 #beats15{padding:14px 0;margin:10px 0;border-block:1px solid #ddd}#beats15 svg{width:100%;display:block;margin:8px 0}#beats15 label{display:flex;align-items:center;gap:12px;font:13px system-ui}#beats15 input{flex:1;accent-color:#921923}#beats15 output{font:14px system-ui}
 @media(max-width:850px){#monthly #trips{grid-row:1}#day .split>article:nth-child(2){grid-row:1}#day #dailyRead>.photo{aspect-ratio:1.85}#day #dailyRead>.synopsis{font-size:16px}#day #next{display:flex}#todayActions .rail15{margin:0}#day #plans .entry:not(:has(details[open])){grid-template-columns:1fr auto auto}#day #plans .entry:not(:has(details[open]))>.quick{grid-column:2;grid-row:1;margin:0}#day #plans .agenda{grid-template-columns:42px minmax(0,1fr)}}
+#atlas aside.selected16 > :not(#detail):not(#lookup):not(#matches){display:none!important}
+#atlas aside.selected16{padding-top:18px}
+#detail .entry{display:block;padding-top:8px;border:0}
+#detail .placeHead16{display:flex;align-items:center;gap:4px;margin:8px 0}
+#detail .placeHead16 h2{font:normal clamp(25px,2.5vw,40px)/1.06 Georgia;margin:0 auto 0 0;letter-spacing:-.03em}
+#detail .entry p{line-height:1.55;margin:12px 0}
+#detail .row{gap:14px;margin:10px 0}
+#detail .trail{border-top:1px solid #ccc;margin:20px 0 0;padding-top:20px}
+#detail .trail h3{font:25px/1.2 Georgia}
+#detail .crop10{margin:16px 0}
+#detail .placePic{margin:12px 0;width:100%;aspect-ratio:1.8}
+#detail .routes16,#detail .row a{font:14px/1.5 system-ui}
+#detail .entry>a{display:inline-block;margin:5px 10px 5px 0;font-size:13px}
+#atlas .compass{top:14px;left:16px;gap:2px;border-radius:6px;box-shadow:0 1px 7px #0002}
+#atlas .compass button{font:13px system-ui;border:0;padding:9px 13px}
+#atlas .poiTag{max-width:174px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#atlas aside h1{font-size:35px}
+#atlas #views15{margin:18px 0}
+#focus16{position:relative;isolation:isolate;display:flex;align-items:flex-end;overflow:hidden;min-height:clamp(300px,31vw,440px);padding:clamp(22px,4vw,55px);color:white;background:#222;margin-bottom:30px}
+#focus16 figure,#focus16 figure img,#focus16:after{position:absolute;inset:0;min-height:100%;width:100%;height:100%;object-fit:cover;margin:0;z-index:-2}
+#focus16:after{content:"";background:linear-gradient(20deg,rgba(0,0,0,.87),rgba(0,0,0,.3) 55%,transparent);z-index:-1}
+#focus16 h2{font:normal clamp(34px,4.5vw,68px)/1.06 Georgia;max-width:18ch;letter-spacing:-.04em;margin:12px 0}
+#focus16 p{color:white;max-width:54ch;font:17px/1.45 system-ui;margin:6px 0}
+#focus16 small{color:white;font:600 12px system-ui;text-transform:uppercase;letter-spacing:.1em}
+#focus16 button{padding:10px 16px;color:#111;background:white;margin-top:10px}
+#day>div.between h1{font-size:35px;margin:8px 0 12px}
+#day #dayLabel{font-size:11px}
+#news #channels{align-items:center;gap:20px}
+#news #channels select{margin-right:auto;font:17px Georgia;border:0;background:transparent;max-width:45%}
+#news[data-channel=Daily] #storiesList>.journal:first-child{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr;gap:8px 30px;align-items:start;border-top:none;padding:0 0 12px}
+#news[data-channel=Daily] #storiesList>.journal:first-child>.photo{grid-column:1;grid-row:1/10;aspect-ratio:auto;height:100%;min-height:365px;margin:0}
+#news[data-channel=Daily] #storiesList>.journal:first-child>:not(figure){grid-column:2}
+#news[data-channel=Daily] #storiesList>.journal:first-child h3{font-size:clamp(30px,3vw,52px);margin:0}
+#news .count16{grid-column:1/-1;font:14px system-ui;color:#555}
+#news #storiesList .story.illustrated{display:flex;flex-direction:column;gap:10px}
+#storiesList .story.illustrated>a{width:100%}
+#storiesList .story.illustrated .photo{display:block;width:100%;height:auto;aspect-ratio:1.75}
+#news .journal .photo img,#storiesList .story img{object-fit:cover}
+#news[data-channel=Daily] .journal .photo{aspect-ratio:1.8}
+#news .journal h3{margin:5px 0}
+#news .journal p{margin:9px 0}
+#food #shop .buy16,#trips .buy16{display:flex;gap:12px;align-items:center;border-bottom:1px solid #ddd;margin:0;padding:10px 0}
+#food .sku16{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:15px;flex:1;font:13px/1.35 system-ui;color:#666}
+#food .sku16 img{display:block;width:84px;height:86px;object-fit:contain;background:white}
+#food .sku16 strong{font:20px/1.2 Georgia;color:#222}
+#food .sku16>strong{font:600 15px system-ui;white-space:nowrap}
+#food .buy16:has(:checked) .sku16{opacity:.5}
+#food #single .split{grid-template-columns:1fr 1.15fr;gap:5%}
+#food #total .cash{font-size:22px}
+#film16 iframe{width:100%;aspect-ratio:16/9;border:0}
+#food #single #dishLead{margin:10px 0 25px}
+#food #measures16{margin:16px 0}
+#class #clock,#class #live,#class label:has(#live),#class #pause,#class #mark,#class #audiofile+span{display:none}
+#class .rail{padding:4px 0;gap:6px}
+#class #recstate{font-size:13px;color:#555}
+@media(max-width:850px){
+#news[data-channel=Daily] #storiesList>.journal:first-child{display:block}
+#news[data-channel=Daily] #storiesList>.journal:first-child>.photo{height:auto;min-height:0;aspect-ratio:1.6;margin-bottom:15px}
+#food #single .split{display:flex;flex-direction:column-reverse}
+#food .sku16{grid-template-columns:63px 1fr auto;gap:8px}
+#food .sku16 img{width:63px;height:70px}
+#food .sku16 strong{font-size:16px}
+#food .sku16>strong{font-size:13px}
+#day .split>article:nth-child(2){grid-row:auto}
+#news #channels{gap:12px}#news #channels select{font-size:15px;max-width:28%}
+}
+.credit16{position:absolute;right:0;bottom:0;font:10px/1.4 system-ui;background:#111c;padding:2px 6px;color:white}#focus16:has(.credit16){padding-bottom:52px}
