@@ -138,7 +138,7 @@ function textStatus(m){$('status').textContent=m}
 async function openLecture(l){
  wave?.destroy();wave=null;blob=null;L=l;S.current=l.id;rememberLecture();elapsed=L.duration;choices();lock();paper()
  $('include').checked=false;$('note').value=l.draft;$('ask').value=l.ask;$('topic').value=l.name;$('transfer').hidden=true;$('packet').hidden=true;$('listen').hidden=true;$('clock').textContent=fmt(elapsed)
- $('recstate').textContent=l.interrupted?'Interrupted recording. Saved fragments may be incomplete. Download a copy.':'Record only with permission. Audio stays in this browser.'
+ $('recstate').textContent=l.interrupted?'Interrupted recording. Saved fragments may be incomplete. Download a copy.':'Preview · Type or draw locally. Recording and audio imports require the private app.'
  $('stamp').textContent='Ctrl / Cmd + Enter to keep · Replay starts 6 seconds before a note.'
  lectureDesk.session();drawNotes();drawWords();answers();textStatus(l.words.length?'Local draft · check against audio.':'No transcript yet. Import audio or record a lecture.');save()
  $('loadLecture').hidden=!l.has
@@ -669,7 +669,7 @@ function suggest(){
 
 }
 let dictating=false
-async function dictate(b,done){
+async function dictate(b,done){return toast(privateOnly);
  if(hold()||dictating)return toast('Finish audio capture first. During class, use a timestamp to mark speech.')
  dictating=true;let old=b.textContent,s,t;b.textContent='Opening microphone…'
  try{s=await Promise.reject(new Error(privateOnly));let m=new MediaRecorder(s),parts=[]
@@ -1765,7 +1765,10 @@ return {show,curatedShelf,story,fill,feature,ideas,watch,placesList,addFood,extr
 const dispatch8 = {date:'2026-12-25',checks:['Sample archive for interface testing. The edition date is illustrative. Open original sources to check availability.'],items:[
 {kind:'History',topic:'Boston',source:'Boston Public Library',key:'bld1',title:'The library as a public room',body:'Compare the long line of desks in Bates Hall with the open courtyard. How does the building let a reader find quiet while remaining in a shared public space?',url:'https://www.bpl.org/locations/central/',q:'What changes as you move from the square into the courtyard?'},
 {kind:'Art',topic:'Art',source:'Museum of Fine Arts',key:'bld2',title:'The first frame is outside the gallery',body:'Use the steps and columns as a framing exercise. Take the same view from the pavement and from the landing. Compare the fraction of sky, the apparent size of people and the point at which the entrance disappears.',url:'https://www.mfa.org/visit',q:'Can a staircase set the rhythm of a visit?'},
-{kind:'News',topic:'Boston',source:'National Park Service',key:'bld5',title:'Reading the city through Boston Common',body:'Look for evidence of changing uses of shared land. Distinguish the historical record from what paths and monuments suggest to a visitor today.',url:'https://www.nps.gov/places/boston-common.htm',q:'What evidence survives?'}]}
+{kind:'News',topic:'Boston',source:'National Park Service',key:'bld5',title:'Reading the city through Boston Common',body:'Look for evidence of changing uses of shared land. Distinguish the historical record from what paths and monuments suggest to a visitor today.',url:'https://www.nps.gov/places/boston-common.htm',q:'What evidence survives?'},
+{kind:'Learn',topic:'Electronics',lab:'adder',source:'Digital logic · sample exercise',title:'Two ways to carry a bit',body:'Switch the inputs below. With A and B both high, the first pair generates a carry even if nothing arrives from the preceding column. With only one input high, the incoming bit decides whether the column overflows. Watch the two internal signals before you compare the final binary digits.',q:'Can the sum bit change while the carry stays fixed? Find two settings.',url:'https://en.wikipedia.org/wiki/Adder_(electronics)#Full_adder'},
+{kind:'Food',topic:'Food',key:'plate141',source:'Simply Recipes',title:'Pão de queijo',body:'Look at the bubbles in the cut surface. Tapioca starch gives the dough its distinctive stretch. Compare the batter before baking with the crust after it sets. Open the two-serving adaptation to see the ingredient quantities, history and cooking steps.',url:'https://www.simplyrecipes.com/recipes/easy_brazilian_cheese_bread/'},
+{kind:'Sport',topic:'Sport',source:'BU FitRec',title:'Find a court before planning a game',body:'Check the facility schedule for open recreation, then look up FitRec on the map. A building being open does not guarantee a court is free. Check eligibility and the activity schedule before travelling.',url:'https://www.bu.edu/fitrec/'}]}
 const issues9=[],incoming10={},dotEditions12=[],subscriptionUpdates13={}
 
 ;
@@ -2158,7 +2161,7 @@ function retain(x){
 function status(box){
  let d=document.createElement('details');d.className='sources10'
  let n=Object.values(incoming10).filter(v=>v.ok).length
- d.append(Object.assign(document.createElement('summary'),{textContent:'Source checks · '+n+' / '+Object.keys(incoming10).length+' responded'}))
+ d.append(Object.assign(document.createElement('summary'),{textContent:'Source checks · offline sample'}))
  let stamp=Object.values(incoming10)[0]?.attempt
  if(!Object.keys(incoming10).length)d.append('No feed snapshot installed. Browse the editorial archive instead.')
  if(stamp)d.append('Latest attempt · '+stamp.slice(0,16).replace('T',' ')+' ET')
@@ -2537,7 +2540,7 @@ const simplify12=(()=>{
  }
  const feature=fieldbook.feature
  fieldbook.feature=function(){
-  feature();const host=$('dailyRead'),nav=host?.querySelector('.quick');if(!nav||nav.querySelector('select'))return
+  feature();const host=$('dailyRead'),nav=host?.querySelector(':scope > .quick');if(!nav||nav.querySelector('select'))return
   const opts=[...nav.children],topics=opts.filter(b=>b.textContent!=='Next →'),select=el('select');select.setAttribute('aria-label','Daily recommendation topic')
   for(const b of topics)select.add(new Option(b.textContent,b.textContent,false,b.classList.contains('black')))
   select.onchange=()=>topics.find(b=>b.textContent===select.value)?.click()
