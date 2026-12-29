@@ -1,24 +1,886 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; media-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
-<meta name="referrer" content="no-referrer"><title>Boston · Design preview</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
-<body><header><a class="brand" href="#day"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 16 4 4l9 5q5-2 10 0l9-5-1 12C39 37-3 37 5 16Z"/><path d="M11 17v4m14-4v4m-9 2h4l-2 2Z"/></svg>Boston<span>.</span></a><nav><a href="#day">My day</a><a href="#map">Map</a><a href="#study">Study</a><a href="#kitchen">Kitchen</a><a href="#discover">Discover</a></nav><small>Design preview</small></header>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://tile.openstreetmap.org https://tiles.openfreemap.org https://s3.amazonaws.com https://upload.wikimedia.org https://i.ytimg.com https://media.wbur.org; media-src blob:; connect-src 'self' blob: data: https://tiles.openfreemap.org https://s3.amazonaws.com https://api.crossref.org https://rss.wbur.org https://en.wikipedia.org https://api.open-meteo.com; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"><title>Boston · My day</title>
+
+<div id="startup" role="status">Opening Boston… If this message stays, refresh this preview in a modern browser. <a href="#safe" id="safePreview">Safe start</a></div><div id="notice" hidden></div><details id="demoBar"><summary><strong>Boston · 0.14 preview</strong>　Sample edition · changes stay in this browser · limitations</summary><p>Use sample data only. This public origin shares browser storage with other projects on the same host. No account, private feeds or cloud sync. Recording, file import and microphone tools need the private app. Notes, drawings, projects, shopping and preferences work locally. Public lookups and external videos are optional and contact their providers.</p></details><header><div class="brand"><i data-lucide="cat"></i>Boston<span>.</span></div>
+<nav><button data-tab="day">My day</button><button data-tab="atlas">Map</button><button data-tab="class">Lecture</button><button data-tab="food">Kitchen</button><button data-tab="news">Discover</button></nav>
+<button id="storage"><i data-lucide="hard-drive"></i> My files</button></header><div id="trail" hidden><button id="previous"></button><button id="running" hidden>Return to recording</button></div>
 <main>
-<section id="day"><small>Boston University &nbsp; / &nbsp; Sample Wednesday</small><div class="title"><h1>My day</h1><span>October 14</span></div>
-<div class="split"><article><div class="row"><input id="find" placeholder="Find a dish, a place or a class…" aria-label="Search samples"><button class="dark" id="go">Go</button><button disabled>Speak</button></div>
-<div class="row"><button data-open="study">Physics</button><button data-open="kitchen">Lunch</button><button data-open="map">Explore Boston</button></div><p id="match" role="status"></p>
-<div id="agenda"></div><h2>Between classes</h2><p>Try a photo study at the library. Stand under the arches, take one wide shot, then move closer until the courtyard disappears. What changes about the sense of scale?</p><button data-open="map">Find the library →</button></article>
-<article><div class="row"><small>Reading pick</small><button id="next">Next →</button><button data-open="discover">Full edition</button></div><div id="lead"></div>
-<details><summary>Groceries &amp; delivery</summary><p>Compare ingredient lists for three sample meals. Ordering is off in this preview.</p><button data-open="kitchen">See recipes</button></details>
-<details><summary>Budget &amp; exports</summary><p>Sample budget $50 · Groceries $32 · Remaining $18. Exports are disabled.</p></details></article></div>
-<div class="title"><h2>Optional picks · not scheduled</h2><button id="shuffle">More ideas →</button></div><div class="grid" id="picks"></div></section>
-<section id="map" hidden><div class="atlas"><div class="mapbox">
-<svg viewBox="0 0 640 500" width="100%" aria-label="Diagram of central Boston, west to east" role="img">
-<defs><pattern id="streets" patternUnits="userSpaceOnUse" width="65" height="29" patternTransform="rotate(-18)"><rect width="65" height="29" fill="#fffdf7"/><rect x="2" y="2" width="60" height="24" fill="#e1ded4"/><path d="M18 2V26M38 2V26" stroke="#f5f1e6" stroke-width="2"/></pattern></defs>
-<rect width="640" height="500" fill="url(#streets)"/><path d="M-20 94Q190 181 345 107T650 -28" stroke="#adcdd8" stroke-width="78" fill="none"/><path d="M0 375 640 164M0 259 640 450M329 500 201 147" stroke="white" stroke-width="12"/><path d="M0 479Q190 300 222 503M483 182l47-43 64 46-33 48-77-2Z" fill="#bccdb4"/><g font-family="Georgia" fill="#676459" font-size="18"><text x="52" y="65">Cambridge</text><text x="170" y="134" font-style="italic">Charles River</text><text x="204" y="207">Back Bay</text><text x="359" y="416">South End</text><text x="35" y="322">Fenway</text></g></svg>
-<button data-pin="0">Library</button><button data-pin="1">Museum</button><button data-pin="2">Common</button></div>
-<aside><small>Boston · Schematic map</small><h1>Where to?</h1><div id="layers" class="row"></div><div id="place"></div><p class="quiet">Approximate locations. Live navigation and location access are off.</p></aside></div></section>
-<section id="study" hidden><small>Notebook / Sample lesson</small><div class="title"><h1>Study</h1><button disabled>+ New lecture</button></div><div class="row" id="modes"></div><h2>Why do two notes beat?</h2><div class="row"><button disabled>● Record</button><button disabled>Import audio</button><span>Simulated transcript · no microphone</span></div><div class="split"><article><h2>Transcript</h2><div id="lines"></div></article><article><h2 id="mode"></h2><div id="paper"></div></article></div></section>
-<section id="kitchen" hidden><small>Kitchen / Recipe library</small><div class="title"><h1>What to cook</h1><input aria-label="Search recipes" id="recipeSearch" placeholder="Search a dish or ingredient"></div><div class="row"><select aria-label="Region" id="region"><option>All regions</option><option>Europe</option><option>Americas</option><option>West Asia</option></select><select aria-label="Cuisine" id="cuisine"></select></div><div id="meal"></div><div id="dishes" class="grid"></div></section>
-<section id="discover" hidden><small>Reading desk / Sample edition</small><div class="title"><h1>Discover</h1><input aria-label="Search stories" id="search" placeholder="Search stories &amp; summaries"></div><div id="channels" class="row"></div><div id="stories" class="split"></div></section>
-</main><footer>Demo only · Sample activities and lesson · No account, recording or saved changes.<details><summary>Photographs &amp; licenses</summary><ul>
-<li><a href="https://commons.wikimedia.org/wiki/File:USA-Boston-Public_Library5.jpg">Library</a> · Ingfbruno · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA/3.0</a> · resized</li><li><a href="https://commons.wikimedia.org/wiki/File:Museum_of_Fine_Arts%2C_Boston_%2854954248311%29.jpg">Museum</a> · ajay_suresh · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY/4.0</a> · resized</li><li><a href="https://commons.wikimedia.org/wiki/File:Aerial_View_Parkman_Bandstand_at_Boston_Common_2.jpg">Common</a> · AbhiSuryawanshi · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA/4.0</a> · resized</li><li><a href="https://commons.wikimedia.org/wiki/File:Cheesebread.jpg">Cheese</a> · Murilo manzini · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA/4.0</a> · resized</li><li><a href="https://commons.wikimedia.org/wiki/File:Pa_amb_tomaquet.jpg">Toast</a> · Jennifer Woodard Maderazo · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY/2.0</a> · resized</li><li><a href="https://commons.wikimedia.org/wiki/File:Lebanese_style_hummus.jpg">Hummus</a> · Beyrouthhh · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY/3.0</a> · resized</li></ul></details></footer><script src="demo.js"></script></body></html>
+<section id="atlas">
+<div id="earth"><div id="map"></div><div id="flat" hidden><div class="kicker">Boston · Place index</div><h2>Explore without 3D</h2><p>Search by name or choose a collection. Your saved places and directions still work.</p><div id="flatlist"></div></div><div class="compass"><button id="world">Earth</button><button id="campus">Boston</button><button id="streets">World streets</button><button id="tilt">Flat buildings</button><button id="relief">Terrain</button></div><small id="mapstate">Offline · world outlines + BU area</small></div>
+<aside><div class="kicker" id="date"></div><h1>Where to?</h1><div id="layers" class="quick"></div>
+<div class="quick" id="cities"></div><form id="lookup"><input id="place" aria-label="Place" placeholder="Search BU area, country, lat, lon"><button class="black" aria-label="Search">Go</button></form>
+<div class="quick"><button data-find="groceries">Groceries</button><button data-find="food">Food</button><button data-find="films">Films</button><button data-find="study">Study</button><button data-find="art">Art</button><button data-find="research">Research</button></div><button id="carry" hidden></button><div id="matches"></div><div id="detail"></div><div class="between"><h3>Campus & saved places</h3><button id="add">Save map location</button></div><div id="locations"></div><div class="between"><h3>Field notes</h3></div><div class="small">Three histories on Commonwealth Avenue</div><div id="stories"></div>
+<div class="small">Campus pins are approximate. Use the linked venue page to confirm entrances and hours.</div></aside></section>
+<section id="day" hidden><div class="kicker" id="dayLabel">Boston University</div><div class="between"><h1>My day</h1><input type="date" id="dayDate" aria-label="Plan date"></div>
+<div class="split"><article><form id="addTask"><input id="taskName" placeholder="Show pasta, find a film, physics at 2 pm…" required maxlength="150" aria-label="Activity"><button class="black">Go</button><button type="button" id="speak">Speak</button></form><div class="quick" id="shortcuts"></div><div id="intent"></div><div id="plans"></div></article><article><div id="todayActions"></div><details id="delivery"><summary>Groceries & delivery</summary><p id="deliveryLinks"></p></details><details><summary>Budget & exports</summary><label>Day budget ($) <input type="number" min="0" step=".01" id="budget" placeholder="Optional"></label><div id="balance"></div><button id="ics">Export calendar · real events only</button> <button id="daily">Save day as text</button><h3>Completed today</h3><div id="done"></div></details></article></div><div id="exploreHead" class="between"><h2>Between classes</h2><button id="changePicks">More ideas →</button></div><div id="discover"></div></section>
+<section id="class" hidden><div class="row between"><div class="kicker">Notebook &nbsp; / &nbsp; Local demo</div><select id="lectures" aria-label="Past classes"></select><button id="new">+ New lecture</button></div>
+<input aria-label="Lecture name" id="topic" placeholder="Name this lecture">
+<div class="rail"><strong id="clock">00:00</strong><button class="red" id="record">● Record</button><button id="pause" hidden>Pause</button><button id="mark">Mark moment</button><label class="small"><input type="checkbox" id="live"> Live English draft</label><label class="file">Import audio<input type="file" id="audiofile" accept="audio/*,.webm,.flac" hidden></label></div>
+<div id="recstate" role="status" class="small">Only record with the required permission. Audio stays in this browser.</div>
+<button id="loadLecture" hidden>Open saved audio</button><div id="listen" hidden><div id="wave"></div><div class="row"><button id="play">Play / pause</button><button id="stt">Transcribe locally</button><button id="wav">Save audio</button></div></div>
+<div class="quick switch" id="lTabs"></div><div id="boardView"><div class="between"><h2>Lecture paper</h2><div id="tools" class="quick"></div></div>
+<div id="sheet"><div id="paper" tabindex="0"></div></div>
+<div class="small">Click to type · Drag a timestamp to move · Tap its time to replay · Paste an image anywhere in Lecture.</div>
+<input type=file id="attach" hidden accept="image/*,video/*">
+</div><div id="noteGroup"><article id="quickView"><div class="between"><h2>My notes</h2><button id="keep">Keep note ↵</button></div>
+<textarea id="note" rows="5" placeholder="Start anywhere. Your first and last keystrokes set the time."></textarea><div id="stamp" class="small">Ctrl / Cmd + Enter to keep · Tap a saved time to replay with 6 seconds of context.</div><div id="notes"></div><details><summary>Recall practice</summary><div id="recall"></div></details></article>
+<article id="readView"><div class="between"><h2>Transcript</h2><button id="export">Export notes</button></div><div id="status" class="small" role="status"></div><div class="quick" id="study"></div><input id="wordFind" placeholder="Find a phrase in this lecture"><div id="words"></div><div id="thread"></div><h3>Study from a passage</h3><p class="small">Only checked passages are included by default. Review before copying.</p><div class="row" id="modes"></div><textarea id="ask" rows="3" placeholder="What exactly would you like to investigate?"></textarea><div class="row"><label><input id="include" type="checkbox"> Include written notes</label><button id="handoff">Prepare question</button></div><textarea id="packet" hidden rows="7" readonly></textarea><div id="transfer" class="row" hidden><button id="copyPacket">Copy question</button><a href="https://chatgpt.com/" target="_blank" rel="noreferrer">Open ChatGPT ↗</a></div><details><summary>Keep an answer with this lecture</summary><textarea id="returned" rows="5" placeholder="Paste a response or write your own."></textarea><button id="saveAnswer">Save with question</button><div id="answers"></div></details>
+</article></div></section>
+<section id="food" hidden><div class="quick switch" id="kTabs"></div><div id="browse" hidden><div class="between"><h1>What to cook</h1><input id="searchDishes" type="search" aria-label="Find a dish or ingredient" placeholder="Search a dish or ingredient"></div><div class="quick" id="mealFilters"></div><p class="small">Two servings · Example pack prices where available. Serving photos from <a href="https://www.themealdb.com/" target="_blank" rel="noreferrer">TheMealDB</a>.</p><div id="menuGrid"></div></div><div id="shopping"><div class="kicker">Groceries &nbsp; / &nbsp; Boston</div><div class="between"><h1>Monthly shop</h1><input aria-label="Shopping month" id="month" type="month"></div><div id="monthly"></div></div><div id="single" hidden><div class="row between"><h1>Cook</h1><select id="dish" aria-label="Recipe"></select></div><div id="dishLead"></div>
+<div class="split"><article><div class="row"><label>Servings <input id="portions" type="number" min="1" max="16"></label><button id="custom">+ My own dish</button></div>
+<div id="description"></div><div id="basket"></div><button id="ingredient">+ Ingredient</button><div id="steps"></div></article>
+<article><h2>At the market</h2><div id="total"></div><div id="shop"></div><div class="row"><button id="list">Save list</button><button id="reset">Start next shop</button></div><div id="cook"></div><h3>Compare stores</h3><div id="compare"></div><div class="row"><input id="storeName" aria-label="Store" placeholder="Store or market"><button id="quote">Save current basket</button></div><p class="small">Use shelf prices for this basket. Saved quotes stay separate from purchases.</p><button id="toDay">Add estimate to My day</button></article></div></div></section>
+<section hidden id="news"><div class="kicker">Reading desk · Sample archive</div><div class="between"><h1>News</h1><input id="findRead" placeholder="Search stories & summaries"></div><div class="row" id="channels"></div><div id="refreshDesk" class="quick"></div><div id="refreshStatus" class="small" role="status"></div><details><summary>Browse publishers</summary><p id="sources"></p></details><div id="storiesList"></div></section></main>
+<dialog id="files"><div class="between"><h2>My files</h2><button id="close">Close</button></div><div id="health"></div><button id="diagnose">Test microphone for 5 seconds</button> <button id="safe">Restart without 3D</button><div id="micResult"></div><p id="info"></p>
+<p>This preview keeps sample notes, places and shopping lists locally. Clearing its storage can erase them. Make a backup before moving the file or changing browsers.</p>
+<div class="row"><button id="connect" hidden>Choose backup folder</button><button id="backup" class="black">Save Boston backup</button><label class="file">Restore a backup<input type=file id="restore" accept=".zip" hidden></label></div>
+<p>Preview backups contain unencrypted local samples. Restore is disabled here.</p>
+<button id="erase">Delete selected lecture</button><details><summary>Software, maps & photography</summary><p>Source credits</p><p>2023 aerial imagery courtesy of MassGIS, Commonwealth of Massachusetts. Photographs resized or converted to WebP. Adaptations retain the indicated licenses.</p><div><a href="https://commons.wikimedia.org/wiki/File:USA-Boston-Public_Library5.jpg">pics/vbld1.webp</a> · Ingfbruno · CC BY-SA 3.0 · resized <a href="https://creativecommons.org/licenses/by-sa/3.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Museum_of_Fine_Arts%2C_Boston_%2854954248311%29.jpg">pics/vbld2.webp</a> · ajay_suresh · CC BY 4.0 · resized <a href="https://creativecommons.org/licenses/by/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:131023-F-PR861-033_Hanscom_participates_in_World_Series_pregame_events.jpg">pics/vbld3.webp</a> · Rick Berry · Public domain · resized </div><div><a href="https://commons.wikimedia.org/wiki/File:IsabellaStewartGardenerMuseumMainLobby.jpg">pics/vbld4.webp</a> · Amoran002 · CC BY-SA 4.0 · resized <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Aerial_View_Parkman_Bandstand_at_Boston_Common_2.jpg">pics/vbld5.webp</a> · AbhiSuryawanshi · CC BY-SA 4.0 · resized <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Boston_Common_Lake_April_2025.jpg">pics/vbld6.webp</a> · Gaby Azeem · CC0 · resized </div><div><a href="https://commons.wikimedia.org/wiki/File:BU_Center_for_Computing_and_Data_Sciences_from_BU_Bridge_June_2025.jpeg">pics/vbld7.webp</a> · 4300streetcar · CC BY 4.0 · resized <a href="https://creativecommons.org/licenses/by/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Symphony_Hall_front_view.jpg">pics/vbld8.webp</a> · MyCatIsAChonk · CC BY-SA 4.0 · resized <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:New_England_Aquarium_%2854960820818%29.jpg">pics/vbld9.webp</a> · ajay_suresh · CC BY 4.0 · resized <a href="https://creativecommons.org/licenses/by/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:2023-0323-Harvard-Carpenter_Center_for_the_Visual_Arts-02-East_view.jpg">pics/vbld10.webp</a> · Bobak Ha&#x27;Eri · CC BY 3.0 · resized <a href="https://creativecommons.org/licenses/by/3.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Massachusetts_State_House_Boston_November_2016.jpg">pics/vbld11.webp</a> · King of Hearts · CC BY-SA 4.0 · resized <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Charles_River_Esplanade_-_IMG_3777.jpg">pics/vbld12.webp</a> · Daderot · Public domain · resized </div><div><a href="https://commons.wikimedia.org/wiki/File:Bu-bridge.jpg">pics/vbld13.webp</a> · Dr.frog at English Wikipedia · Public domain · resized </div><div><a href="https://commons.wikimedia.org/wiki/File:Museum_of_Science.jpg">pics/vbld14.webp</a> · Chris Rycroft · CC BY 2.0 · resized <a href="https://creativecommons.org/licenses/by/2.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Institute_of_Contemporary_Art%2C_Boston.jpg">pics/vbld15.webp</a> · Smart Destinations from Boston, USA · CC BY-SA 2.0 · resized <a href="https://creativecommons.org/licenses/by-sa/2.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Boston_University_College_of_Arts_and_Sciences.jpg">pics/vbld16.webp</a> · Fletcher6 · CC BY-SA 3.0 · resized <a href="https://creativecommons.org/licenses/by-sa/3.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:USA-Boston-Copley_Square0.JPG">pics/vbld18.webp</a> · Ingfbruno · CC BY-SA 3.0 · resized <a href="https://creativecommons.org/licenses/by-sa/3.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Trinity_Church%2C_Boston%2C_Massachusetts_LCCN2011630431.jpg">pics/vbld19.webp</a> · Library of Congress · Public domain · resized </div><div><a href="https://commons.wikimedia.org/wiki/File:The_Great_Wave_off_Kanagawa.jpg">pics/vwave2.webp</a> · Katsushika Hokusai · public domain </div><div><a href="https://commons.wikimedia.org/wiki/File:Detail_of_fresco_from_lateral_walls_of_the_Tomb_of_the_Diver_depicting_a_symposium_scene%2C_5th_century_BC%2C_Paestum_Archaeological_Museum.jpg">pics/vsym.webp</a> · Carole Raddato · CC BY-SA 2.0 · resized <a href="https://creativecommons.org/licenses/by-sa/2.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion.jpg">pics/vhorse2.webp</a> · Eadweard Muybridge · public domain </div><div><a href="https://www.sciencedaily.com/releases/2026/12/261222065115.htm">pics/story102.webp</a> · Nicolas Claidière · CC BY 4.0 · ScienceDaily <a href="https://creativecommons.org/licenses/by/4.0/">License</a></div><div><a href="https://www.metmuseum.org/art/collection/search/436105">pics/reader0.webp</a> · Jacques Louis David · The Met, public domain </div><div><a href="https://www.metmuseum.org/art/collection/search/11417">pics/delaware11.jpg</a> · Emanuel Leutze · 1851 · The Met, public domain </div><div><a href="https://commons.wikimedia.org/wiki/File:Mugar_Memorial_Library_from_Commonwealth_Avenue,_July_2021.jpg">pics/mugarfacade12.webp</a> · South exterior · Pi.1415926535 · July 2021 · CC BY-SA 4.0 · resized <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Boston_University_Marsh_Chapel,_Boston_MA.jpg">pics/marshfacade12.webp</a> · Exterior · John Phelan · October 2011 · CC BY 3.0 · resized <a href="https://creativecommons.org/licenses/by/3.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Coolidge_Corner_Theater_Marquee_2023_01.jpg">pics/piccoolidge.webp</a> · Sean Dudley · CC0 </div><div><a href="https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E6%96%99%E7%90%86%E3%83%90%E3%83%AB%E3%81%95%E3%81%8F%E3%82%89_%E7%89%B9%E8%A3%BD%E3%81%8A%E3%81%AB%E3%81%8E%E3%82%8A.jpg">pics/plate140.webp</a> · 脇山航 · CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Cheesebread.jpg">pics/plate141.webp</a> · Murilo manzini · CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Pa_amb_tomaquet.jpg">pics/plate142.webp</a> · Jennifer Woodard Maderazo · CC BY 2.0 <a href="https://creativecommons.org/licenses/by/2.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Jollof_Rice_with_Stew.jpg">pics/plate143.webp</a> · Noahalorwu · CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Arepitas_Food_Macro.jpg">pics/plate144.webp</a> · Steven Depolo · CC BY 2.0 <a href="https://creativecommons.org/licenses/by/2.0/">License</a></div><div><a href="https://commons.wikimedia.org/wiki/File:Lebanese_style_hummus.jpg">pics/plate145.webp</a> · Beyrouthhh · CC BY 3.0 <a href="https://creativecommons.org/licenses/by/3.0/">License</a></div><div id="photoCredits"></div><pre>attribution.txt
+Boston • offline edition 0.1
+Globe from Natural Earth via world-atlas. Local street data from OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors under ODbL 1.0 https://www.openstreetmap.org/copyright . The offline database and extracted place index retain ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/ . Source tiles in source bundle, dated 20261220_080001_pt. Not a live directory.
+Xenova/whisper-tiny.en (Apache 2.0) based on OpenAI Whisper. Transformers.js 3.7.2 includes ONNX Runtime Web. See model.md and accompanying notices below.
+
+
+dexie.txt
+Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;{}&quot;
+      replaced with your own identifying information. (Don&#x27;t include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright {yyyy} {name of copyright owner}
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+
+docx
+The MIT License (MIT)
+
+Copyright (c) 2016 Dolan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+fflate.txt
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+fix-webm-duration.txt
+The MIT license
+
+Copyright (c) 2018 Yury Sitnikov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+leaflet
+BSD 2-Clause License
+
+Copyright (c) 2010-2023, Volodymyr Agafonkin
+Copyright (c) 2010-2011, CloudMade
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+lucide.txt
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+maplibre-gl.txt
+Copyright (c) 2023, MapLibre contributors
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
+    * Neither the name of MapLibre GL JS nor the names of its contributors
+      may be used to endorse or promote products derived from this software
+      without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+-------------------------------------------------------------------------------
+
+Contains code from mapbox-gl-js v1.13 and earlier
+
+Version v1.13 of mapbox-gl-js and earlier are licensed under a BSD-3-Clause license
+
+Copyright (c) 2020, Mapbox
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice,
+  this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+* Neither the name of Mapbox GL JS nor the names of its contributors
+  may be used to endorse or promote products derived from this software
+  without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+-------------------------------------------------------------------------------
+
+Contains code from glfx.js
+
+Copyright (C) 2011 by Evan Wallace
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+Contains a portion of d3-color https://github.com/d3/d3-color
+
+Copyright 2010-2016 Mike Bostock
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot; AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+model.md
+---
+base_model: openai/whisper-tiny.en
+library_name: transformers.js
+license: apache-2.0
+---
+
+
+# Whisper
+
+[openai/whisper-tiny.en](https://huggingface.co/openai/whisper-tiny.en) with ONNX weights to be compatible with [Transformers.js](https://huggingface.co/docs/transformers.js).
+
+
+
+## Usage (Transformers.js)
+
+If you haven&#x27;t already, you can install the [Transformers.js](https://huggingface.co/docs/transformers.js) JavaScript library from [NPM](https://www.npmjs.com/package/@huggingface/transformers) using:
+```bash
+npm i @huggingface/transformers
+```
+
+**Example:** Transcribe English.
+
+
+```js
+import { pipeline } from &#x27;@huggingface/transformers&#x27;;
+
+// Create speech recognition pipeline
+const transcriber = await pipeline(&#x27;automatic-speech-recognition&#x27;, &#x27;Xenova/whisper-tiny.en&#x27;);
+
+// Transcribe audio from URL
+const url = &#x27;https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav&#x27;;
+const output = await transcriber(url);
+// { text: &quot; And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.&quot; }
+```
+
+**Example:** Transcribe English w/ timestamps.
+
+```js
+import { pipeline } from &#x27;@huggingface/transformers&#x27;;
+
+// Create speech recognition pipeline
+const transcriber = await pipeline(&#x27;automatic-speech-recognition&#x27;, &#x27;Xenova/whisper-tiny.en&#x27;);
+
+// Transcribe audio from URL with timestamps
+const url = &#x27;https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav&#x27;;
+const output = await transcriber(url, { return_timestamps: true });
+// {
+//   text: &quot; And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.&quot;
+//   chunks: [
+//     { timestamp: [0, 8],  text: &quot; And so my fellow Americans ask not what your country can do for you&quot; }
+//     { timestamp: [8, 11], text: &quot; ask what you can do for your country.&quot; }
+//   ]
+// }
+```
+
+**Example:** Transcribe English w/ word-level timestamps.
+
+```js
+import { pipeline } from &#x27;@huggingface/transformers&#x27;;
+
+// Create speech recognition pipeline
+const transcriber = await pipeline(&#x27;automatic-speech-recognition&#x27;, &#x27;Xenova/whisper-tiny.en&#x27;);
+
+// Transcribe audio from URL with word-level timestamps
+const url = &#x27;https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav&#x27;;
+const output = await transcriber(url, { return_timestamps: &#x27;word&#x27; });
+// {
+//   &quot;text&quot;: &quot; And so my fellow Americans ask not what your country can do for you ask what you can do for your country.&quot;,
+//   &quot;chunks&quot;: [
+//     { &quot;text&quot;: &quot; And&quot;, &quot;timestamp&quot;: [0, 0.78] },
+//     { &quot;text&quot;: &quot; so&quot;, &quot;timestamp&quot;: [0.78, 1.06] },
+//     { &quot;text&quot;: &quot; my&quot;, &quot;timestamp&quot;: [1.06, 1.46] },
+//     ...
+//     { &quot;text&quot;: &quot; for&quot;, &quot;timestamp&quot;: [9.72, 9.92] },
+//     { &quot;text&quot;: &quot; your&quot;, &quot;timestamp&quot;: [9.92, 10.22] },
+//     { &quot;text&quot;: &quot; country.&quot;, &quot;timestamp&quot;: [10.22, 13.5] }
+//   ]
+// }
+```
+
+---
+
+Note: Having a separate repo for ONNX weights is intended to be a temporary solution until WebML gains more traction. If you would like to make your models web-ready, we recommend converting to ONNX using [🤗 Optimum](https://huggingface.co/docs/optimum/index) and structuring your repo like this one (with ONNX weights located in a subfolder named `onnx`).
+
+ort.txt
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+topojson-client.txt
+Copyright 2012-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+
+transformers.txt
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;
+      replaced with your own identifying information. (Don&#x27;t include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+wavesurfer.js.txt
+BSD 3-Clause License
+
+Copyright (c) 2012-2023, katspaugh and contributors
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+whisper.txt
+MIT License
+
+Copyright (c) 2022 OpenAI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+world-atlas.txt
+Copyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+</pre></details></dialog>
+<div id="toast" role="status" hidden></div></html><script src="./start.js"></script>
