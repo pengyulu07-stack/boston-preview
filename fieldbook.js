@@ -1,6 +1,6 @@
 async function transcribe(){throw Error('Private app required')}
 ;
-const allowedImages=new Set(["pics/vbld1.webp", "pics/vbld2.webp", "pics/vbld3.webp", "pics/vbld4.webp", "pics/vbld5.webp", "pics/vbld6.webp", "pics/vbld7.webp", "pics/vbld8.webp", "pics/vbld9.webp", "pics/vbld10.webp", "pics/vbld11.webp", "pics/vbld12.webp", "pics/vbld13.webp", "pics/vbld14.webp", "pics/vbld15.webp", "pics/vbld16.webp", "pics/vbld18.webp", "pics/vbld19.webp", "pics/vwave2.webp", "pics/vsym.webp", "pics/vhorse2.webp", "pics/story102.webp", "pics/reader0.webp", "pics/delaware11.jpg", "pics/mugarfacade12.webp", "pics/marshfacade12.webp", "pics/piccoolidge.webp", "pics/plate140.webp", "pics/plate141.webp", "pics/plate142.webp", "pics/plate143.webp", "pics/plate144.webp", "pics/plate145.webp"]);let allowCovers=false;
+const allowedImages=new Set(["pics/vbld1.webp", "pics/vbld2.webp", "pics/vbld3.webp", "pics/vbld4.webp", "pics/vbld5.webp", "pics/vbld6.webp", "pics/vbld7.webp", "pics/vbld8.webp", "pics/vbld9.webp", "pics/vbld10.webp", "pics/vbld11.webp", "pics/vbld12.webp", "pics/vbld13.webp", "pics/vbld14.webp", "pics/vbld15.webp", "pics/vbld16.webp", "pics/vbld18.webp", "pics/vbld19.webp", "pics/vwave2.webp", "pics/vsym.webp", "pics/vhorse2.webp", "pics/story102.webp", "pics/reader0.webp", "pics/delaware11.jpg", "pics/mugarfacade12.webp", "pics/marshfacade12.webp", "pics/piccoolidge.webp", "pics/plate140.webp", "pics/plate141.webp", "pics/plate142.webp", "pics/plate143.webp", "pics/plate144.webp", "pics/plate145.webp"]);const allowCovers=true;
 ;
 const worldZoom=()=>Math.max(.3,Math.log2(Math.min($('map').offsetWidth,$('map').offsetHeight)*.81/163))
 const offlineLabel='Offline · world outlines + BU area'
@@ -85,7 +85,10 @@ function pick(p,z=15){
  let isSaved=locations().includes(p)
  $('detail').innerHTML='<div class="entry"><h2>'+esc(p.n)+'</h2><p>'+esc(p.a||p.y.toFixed(4)+', '+p.x.toFixed(4))+'</p><div class="row">'+
  (sites.includes(p)?ext(p.u,'Venue & hours'):'')+ext('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(sites.includes(p)?p.n+' Boston MA':p.y+','+p.x),'Directions')+(['convenience','supermarket','greengrocer','marketplace'].includes(p.a)?'<button id="kitchen">Open market list</button>':'')+(!isSaved?'<button id="savepin">Save place</button>':!p.u?'<button id="delpin">Remove pin</button>':'')+'</div></div>'
- showPlace(p);venue(p);if($('kitchen'))$('kitchen').onclick=()=>tab('food',current.view==='markets'?'recipe':null)
+ showPlace(p);venue(p);
+ const street='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.y+','+p.x
+ $('detail').querySelector('.row')?.insertAdjacentHTML('beforeend',ext(street,'Street View · nearest available'))
+ if($('kitchen'))$('kitchen').onclick=()=>tab('food',current.view==='markets'?'recipe':null)
  if($('savepin'))$('savepin').onclick=()=>pin(p)
  if($('delpin'))$('delpin').onclick=()=>{S.places=S.places.filter(v=>v!==p);save();if(p.cover)dropCover(p.cover);pins();$('detail').replaceChildren()}
 }
@@ -133,6 +136,22 @@ function lock(){recordingLink();$('class').classList.toggle('working',hold());
  $('pause').textContent=rec?.state==='paused'?'Resume':'Pause'
 }
 function make(){const l={id:id(),name:'',date:new Date().toLocaleString(),notes:[],words:[],ask:'',draft:'',duration:0};S.sessions.unshift(l);return l}
+function sampleGraph15(l){
+ $('beats15')?.remove()
+ if(!l.words?.[0]?.text?.includes('440 hertz and one at 445'))return
+ const figure=document.createElement('section');figure.id='beats15'
+ figure.innerHTML='<div class="between"><b>Two tuning forks</b><output></output></div><svg viewBox="0 0 460 100" role="img" aria-label="Amplitude envelope over one second"><path stroke="#aaa" d="M4 50H456"/><path fill="#9a26321f" stroke="#90202b"/></svg><label>Second fork <input type="range" min="440" max="450" value="445"></label><p class="small"></p>'
+ $('margin').querySelector('.between').after(figure)
+ let slider=figure.querySelector('input')
+ slider.oninput=()=>{
+ let f=+slider.value,d=f-440,points=[]
+ for(let i=0;i<=450;i++)points.push([i+5,44*Math.abs(Math.cos(Math.PI*d*i/450))])
+ figure.querySelector('path:last-child').setAttribute('d','M'+points.map(([x,y])=>x+','+(50-y)).join(' L')+' L'+points.reverse().map(([x,y])=>x+','+(50+y)).join(' L')+' Z')
+ figure.querySelector('output').textContent='440 Hz + '+f+' Hz'
+ figure.querySelector('p').textContent='Model · 1 second · equal amplitudes. '+(d?d+' beats/s. The outline traces amplitude, not pitch.':'No beats. Both forks stay in phase.')
+ };slider.oninput()
+}
+
 function choices(){$('lectures').innerHTML=S.sessions.map(l=>'<option value="'+l.id+'">'+esc(l.name||'Lecture · '+l.date)+'</option>').join('');$('lectures').value=L.id}
 function textStatus(m){$('status').textContent=m}
 async function openLecture(l){
@@ -140,7 +159,7 @@ async function openLecture(l){
  $('include').checked=false;$('note').value=l.draft;$('ask').value=l.ask;$('topic').value=l.name;$('transfer').hidden=true;$('packet').hidden=true;$('listen').hidden=true;$('clock').textContent=fmt(elapsed)
  $('recstate').textContent=l.interrupted?'Interrupted recording. Saved fragments may be incomplete. Download a copy.':'Preview · Type or draw locally. Recording and audio imports require the private app.'
  $('stamp').textContent='Ctrl / Cmd + Enter to keep · Replay starts 6 seconds before a note.'
- lectureDesk.session();drawNotes();drawWords();answers();textStatus(l.words.length?'Local draft · check against audio.':'No transcript yet. Import audio or record a lecture.');save()
+ lectureDesk.session();sampleGraph15(l);drawNotes();drawWords();answers();textStatus(l.words.length?'Local draft · check against audio.':'No transcript yet. Import audio or record a lecture.');save()
  $('loadLecture').hidden=!l.has
  $('loadLecture').onclick=async()=>{try{await loadAudio(l)}catch(e){toast('Audio could not be decoded. Use Save audio to keep a copy.')}} 
 
@@ -162,7 +181,7 @@ function drawNotes(){recall();
  linkWords();$('notes').replaceChildren()
  for(let n of [...L.notes].reverse()){
  let el=document.createElement('div');el.className='entry text';el.innerHTML='<div class="row"><button>'+exact(n.start)+' – '+exact(n.end)+'</button><button>Edit</button><button>Use in question</button></div><p>'+esc(n.body)+'</p>'
- let [ts,ed,use]=el.querySelectorAll('button');ts.onclick=()=>replay(n.anchor?.start??n.start-6);lectureDesk.note(n,el)
+ let [ts,ed,use]=el.querySelectorAll('button');ts.onclick=()=>!L.has&&!wave?use.click():replay(n.anchor?.start??n.start-6);lectureDesk.note(n,el)
  ed.onclick=()=>{let v=prompt('Change text, keeping original times',n.body);if(v!==null){n.body=v;save();drawNotes()}}
  use.onclick=()=>lectureDesk.use(n)
  $('notes').append(el)}
@@ -496,7 +515,7 @@ function day(){
  price.onchange=()=>{i.cost=price.value?Math.max(0,Math.round(+price.value*100)):null;day();save()}
  planActions(d,i);d.querySelector('details').append(btn('Remove',()=>{today().items=items.filter(x=>x!==i);day();save()}));$('plans').append(d)
  }
- balance();suggest()
+ balance();suggest();tidyDay()
 }
 $('daily').onclick=()=>plain([$('dayDate').value,...today().items.map(i=>(i.done?'[x] ':'[ ] ')+(i.start||'Unscheduled')+' '+i.name+' '+i.minutes+' min '+(i.cost==null?'':money(i.cost)))].join('\n'),'My-day.txt')
 $('ics').onclick=()=>{
@@ -589,15 +608,18 @@ function orders(m,weeks){
  }
  return {pool,runs}
 }
-function monthly(){
+let shoppingFilter='';function monthly(){
  const box=$('monthly'),date=$('month').value||dateKey().slice(0,7),[y,m]=date.split('-').map(Number),days=new Date(y,m,0).getDate()
  let a=S.months[date]??={count:S.dishes.map(()=>0),checks:{},store:'Star Market'}
- let {runs,pool}=orders(a,4),sum=rows=>money(rows.reduce((n,i)=>n+i.total,0))+(rows.some(i=>i.total==null)?' + unpriced items':'')
+ let {runs,pool}=orders(a,4),sum=rows=>rows.length&&rows.every(i=>i.total==null)?'Prices needed':money(rows.reduce((n,i)=>n+i.total,0))+(rows.some(i=>i.total==null)?' + unpriced items':'')
  let refresh=()=>{save();monthly()}
  box.innerHTML='<div class="between"><h2>'+sum(runs.flat())+' · '+a.count.reduce((n,x)=>n+x,0)+' portions</h2><div class="row"><label>Shop at <input id="market" value="'+esc(a.store)+'"></label><button id="saveShop">Download list</button></div></div><p class="small">Editable example prices in USD. Four trips for the selected meals only. Fresh items are spread over four weeks. Check expiry dates and freezer space. Pantry quantities apply once per projection.</p><p>'+marketLinks()+'</p><div class="split"><article><h3>Servings this month</h3><div id="meals"></div><details id="stock"><summary>Pantry, pack sizes & prices</summary></details></article><article id="trips"></article></div>'
  $('market').onchange=e=>{a.store=e.target.value;refresh()}
  function field(root,v,fn,title,step=1,min=0){let l=document.createElement('label'),b=document.createElement('input');b.type='number';b.value=v??'';b.min=min;b.max=100000;b.step=step;b.setAttribute('aria-label',title);b.onchange=()=>{if(!b.checkValidity()||(+b.value<min)){b.value=v??'';return}fn(+b.value);refresh()};l.append(b);root.append(l)}
- S.dishes.forEach((d,j)=>{let row=document.createElement('div');row.className='between line';let open=btn(d.name,()=>cook(j));open.insertAdjacentHTML('afterbegin',photo(foodKey(d),d.name,'mini'));row.append(open);field(row,a.count[j]||0,v=>a.count[j]=v,d.name);$('meals').append(row)})
+ S.dishes.forEach((d,j)=>{let row=document.createElement('div');row.className='between line';let open=btn(d.name,()=>cook(j));open.insertAdjacentHTML('afterbegin',photo(foodKey(d),d.name,'mini'));row.append(open);field(row,a.count[j]||0,v=>a.count[j]=v,d.name);$('meals').append(row);row.dataset.dish=d.name.toLowerCase();row.classList.toggle('selected15',a.count[j]>0)})
+if(!pool.size){let panel=document.createElement('div');panel.className='tray15';panel.innerHTML='<h3>Choose meals for the month</h3><p>Set portions by dish or choose a picture. Each choice adds two servings.</p>'
+ for(const p of plates14.slice(0,4)){const b=btn('',()=>{let i=S.dishes.findIndex(d=>d.name===p.name);if(i>=0){a.count[i]=(a.count[i]||0)+2;refresh()}});b.innerHTML=photo(p.id,p.name);b.append(p.name);panel.append(b)}$('trips').append(panel)}
+ let filter=document.createElement('input');filter.type='search';filter.placeholder='Find a meal';filter.setAttribute('aria-label','Filter monthly meals');filter.value=shoppingFilter;filter.oninput=()=>{shoppingFilter=filter.value;for(let r of $('meals').children)r.hidden=!r.dataset.dish.includes(shoppingFilter.toLowerCase())};$('meals').before(filter);filter.oninput()
  $('stock').open=!!a.open;$('stock').ontoggle=e=>{if(e.target.isConnected)a.open=e.target.open}
  for(let {i,k,pack,cost,stock,qty} of pool.values()){
  let row=document.createElement('div');row.className='line';row.innerHTML='<b>'+esc(i.n)+'</b> · '+num(qty)+' '+esc(i.u)+' needed<div class="quick"></div>'
@@ -605,7 +627,7 @@ function monthly(){
  $('stock').append(row)}
  let list=[a.store,date,sum(runs.flat())]
  runs.forEach((rows,j)=>{
- let when=date+'-'+['01','08','15','22'][j],t=document.createElement('details');t.open=!j||j===a.week;t.innerHTML='<summary>Trip '+(j+1)+' · week of '+when+' · '+sum(rows)+'</summary>';list.push('Week of '+when)
+ let when=date+'-'+['01','08','15','22'][j],t=document.createElement('details');t.hidden=!rows.length;t.open=rows.length>0||!j||j===a.week;t.innerHTML='<summary>Trip '+(j+1)+' · week of '+when+' · '+sum(rows)+'</summary>';list.push('Week of '+when)
  for(let r of rows){let k=when+r.k+'-'+r.packs+'-'+r.pack,label=document.createElement('label'),b=document.createElement('input');b.type='checkbox';b.checked=!!a.checks[k];b.onchange=()=>{a.checks[k]=b.checked;save()};let line=r.i.n+' · '+r.packs+' × '+r.pack+' '+r.i.u+' · '+(r.total==null?'—':money(r.total));label.className='line';label.append(b,' '+line);t.append(label);list.push((b.checked?'[x] ':'[ ] ')+line)}
  if(rows.length){
  let linked=Object.entries(S.days).flatMap(([dateKey,d])=>d.items.filter(i=>i.month===date&&i.week===j&&i.action==='food'&&!i.done).map(item=>({dateKey,item,d})))[0]
@@ -818,7 +840,8 @@ function venue(p){
 function labels(){
  if(!map)return flatLabels()
  markers.forEach(m=>m.remove());markers=[]
- if(map.getZoom()<11)return
+ if(map.getZoom()<11){if($('views15'))$('views15').hidden=true;return}
+ views15(map.getBounds())
  let pts=[...locations(),...collection7.places],bounds=map.getBounds(),occupied=[]
  if(online&&map.getSource('openmaptiles')){
  for(let f of map.querySourceFeatures('openmaptiles',{sourceLayer:'poi'})){
@@ -925,15 +948,18 @@ function installMenu(){
  }
  for(let [pic,name] of noodles)photos[pic]=['media/'+pic+'.jpg','TheMealDB · serving example','https://www.themealdb.com/']
 }
-const foodKey=d=>d?.cover??d?.pic??dishPhotos[d?.name]
+const foodKey=d=>d?.cover??(mealImages[d?.name]?'dish:'+d.name:d?.pic??dishPhotos[d?.name])
+const mealImages={"Weeknight bean chili": ["https://www.themealdb.com/images/media/meals/wqurxy1511453156.jpg", "TheMealDB · Vegetarian Chilli", "https://www.themealdb.com/meal/52867"], "Penne arrabbiata": ["https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg", "TheMealDB · Spicy Arrabiata Penne", "https://www.themealdb.com/meal/52771"], "Fettuccine Alfredo": ["https://www.themealdb.com/images/media/meals/uquqtu1511178042.jpg", "TheMealDB · Fettucine alfredo", "https://www.themealdb.com/meal/52835"], "Chili prawn linguine": ["https://www.themealdb.com/images/media/meals/usywpp1511189717.jpg", "TheMealDB · Chilli prawn linguine", "https://www.themealdb.com/meal/52839"], "Margherita on a ready-made crust": ["https://www.themealdb.com/images/media/meals/x0lk931587671540.jpg", "TheMealDB · Pizza Express Margherita", "https://www.themealdb.com/meal/53014"], "Chicken fried rice": ["https://www.themealdb.com/images/media/meals/wuyd2h1765655837.jpg", "TheMealDB · Chicken Fried Rice", "https://www.themealdb.com/meal/53367"], "Chili ramen with egg": ["https://www.themealdb.com/images/media/meals/ip5xtp1769779958.jpg", "TheMealDB · Ramen Noodles with Boiled Egg", "https://www.themealdb.com/meal/53383"], "Banana pancakes": ["https://www.themealdb.com/images/media/meals/sywswr1511383814.jpg", "TheMealDB · Banana Pancakes", "https://www.themealdb.com/meal/52855"], "Teriyaki salmon rice bowls": ["https://www.themealdb.com/images/media/meals/xxyupu1468262513.jpg", "TheMealDB · Honey Teriyaki Salmon", "https://www.themealdb.com/meal/52773"], "Egg drop soup": ["https://www.themealdb.com/images/media/meals/1529446137.jpg", "TheMealDB · Egg Drop Soup", "https://www.themealdb.com/meal/52955"], "Ginger chicken congee": ["https://www.themealdb.com/images/media/meals/1529446352.jpg", "TheMealDB · Chicken Congee", "https://www.themealdb.com/meal/52956"], "Spiced fish tacos": ["https://www.themealdb.com/images/media/meals/uvuyxu1503067369.jpg", "TheMealDB · Cajun spiced fish tacos", "https://www.themealdb.com/meal/52819"], "Koshari": ["https://www.themealdb.com/images/media/meals/4er7mj1598733193.jpg", "TheMealDB · Koshari", "https://www.themealdb.com/meal/53027"], "Lemon tahini hummus": ["https://www.themealdb.com/images/media/meals/gpon5u1763801180.jpg", "TheMealDB · Hummus", "https://www.themealdb.com/meal/53269"], "Eggplant with hummus": ["https://www.themealdb.com/images/media/meals/zub3s91764110535.jpg", "TheMealDB · Aubergine & hummus grills", "https://www.themealdb.com/meal/53278"], "Tofu pad Thai": ["https://www.themealdb.com/images/media/meals/rg9ze01763479093.jpg", "TheMealDB · Pad Thai", "https://www.themealdb.com/meal/53191"], "Crisp falafel": ["https://www.themealdb.com/images/media/meals/u5e9qq1763795441.jpg", "TheMealDB · Falafel", "https://www.themealdb.com/meal/53266"], "Falafel pita pockets": ["https://www.themealdb.com/images/media/meals/ae6clc1760524712.jpg", "TheMealDB · Falafel Pita Sandwich with Tahini Sauce", "https://www.themealdb.com/meal/53091"], "Spanish potato tortilla": ["https://www.themealdb.com/images/media/meals/quuxsx1511476154.jpg", "TheMealDB · Spanish Tortilla", "https://www.themealdb.com/meal/52872"], "Shopska salad": ["https://www.themealdb.com/images/media/meals/bqx8mc1782684286.jpg", "TheMealDB · Shopska Salad", "https://www.themealdb.com/meal/53491"], "Chickpea fajitas": ["https://www.themealdb.com/images/media/meals/tvtxpq1511464705.jpg", "TheMealDB · Chickpea Fajitas", "https://www.themealdb.com/meal/52870"], "Mediterranean pasta salad": ["https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg", "TheMealDB · Mediterranean Pasta Salad", "https://www.themealdb.com/meal/52777"], "Red lentil dal": ["https://www.themealdb.com/images/media/meals/wuxrtu1483564410.jpg", "TheMealDB · Dal fry", "https://www.themealdb.com/meal/52785"], "Shakshuka": ["https://www.themealdb.com/images/media/meals/g373701551450225.jpg", "TheMealDB · Shakshuka", "https://www.themealdb.com/meal/52963"], "Tahini lentils": ["https://www.themealdb.com/images/media/meals/vpxyqt1511464175.jpg", "TheMealDB · Tahini Lentils", "https://www.themealdb.com/meal/52869"], "Squash and lentil chili": ["https://www.themealdb.com/images/media/meals/uwxqwy1483389553.jpg", "TheMealDB · Smoky Lentil Chili with Squash", "https://www.themealdb.com/meal/52784"], "Garlic thyme lentils": ["https://www.themealdb.com/images/media/meals/vwwspt1487394060.jpg", "TheMealDB · French Lentils With Garlic and Thyme", "https://www.themealdb.com/meal/52815"], "Eggplant couscous": ["https://www.themealdb.com/images/media/meals/02s6gc1763799560.jpg", "TheMealDB · Aubergine couscous salad", "https://www.themealdb.com/meal/53267"]}
+for(const [name,info] of Object.entries(mealImages))photos["dish:"+name]=info
 function photo(key,alt,cls='',credit=false){
  if(/^cover-[0-9a-f-]{36}$/.test(key))return '<figure class="photo '+cls+'"><img alt="'+esc(alt)+'" data-cover="'+key+'"></figure>'
  let info=photos[key]||S.newsPics?.[key]
- if(!info||!(info[0].startsWith("https://i.ytimg.com/vi/")||/^(pics|media)\/[a-z0-9]+\.(webp|jpg)$|^https:\/\/media\.wbur\.org\//i.test(info[0])))return ''
- if(!allowedImages.has(info[0])&&!info[0].startsWith('https://media.wbur.org/')){
+ const serving=info?.[0]?.startsWith('https://www.themealdb.com/images/media/meals/')
+ if(!serving&&(!info||!(info[0].startsWith("https://i.ytimg.com/vi/")||/^(pics|media)\/[a-z0-9]+\.(webp|jpg)$|^https:\/\/media\.wbur\.org\//i.test(info[0]))))return ''
+ if(!serving&&!allowedImages.has(info[0])&&!info[0].startsWith('https://media.wbur.org/')){
  let u=String(info[2]||''),vid=reels.code(u)
  if(vid&&/^[a-zA-Z0-9_-]{11}$/.test(vid)&&allowCovers)info=['https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg','YouTube thumbnail',u]
- else return '<figure class="photo '+cls+'"><div class="placeholderArt"><small>'+esc(vid?'Video · open to watch':String(info[1]).split(' · ')[0])+'</small>'+esc(String(alt||'').slice(0,48))+'</div></figure>'
+ else return ''
  }
  let source=/^https:\/\//.test(info[2])?ext(info[2],info[1]):esc(info[1])
  return '<figure class="photo '+cls+'"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="'+esc(alt)+'" src="'+esc(info[0])+'">'+(credit?'<figcaption>'+source+'</figcaption>':'')+'</figure>'
@@ -953,7 +979,7 @@ function menu(){
  return menuFilter==='All'||menuFilter==='World kitchen'&&d.description||menuFilter==='Saved'&&S.favorites.includes(j)||menuFilter==='Under 25 min'&&minutes<25||menuFilter==='Pasta'&&noodles.some(x=>x[1]===d.name)||menuFilter==='Pizza'&&/crust|flatbread/i.test(d.name)||menuFilter==='Rice & noodles'&&/rice|ramen|congee/i.test(d.name)
  })
  let priority=d=>['Margherita on a ready-made crust','Chili prawn linguine','Weeknight bean chili','Chicken fried rice','Chili ramen with egg','Fettuccine Alfredo'].indexOf(d.name)
- seq.sort((a,b)=>{let p=x=>priority(x.d)<0?(photos[foodKey(x.d)]?10:20):priority(x.d);return p(a)-p(b)})
+ seq.sort((a,b)=>{let p=x=>!mealImages[x.d.name]&&!x.d.plate14?30:priority(x.d)<0?(photos[foodKey(x.d)]?10:20):priority(x.d);return p(a)-p(b)})
  area.replaceChildren()
  for(let {d,j,minutes,total,rows} of seq){
  let card=document.createElement('article'),saved=S.favorites.includes(j),k=foodKey(d)
@@ -963,7 +989,7 @@ function menu(){
  let actions=document.createElement('div');actions.className='quick'
  actions.append(btn('Recipe',open),btn(saved?'Unsave':'Save',()=>{S.favorites=saved?S.favorites.filter(x=>x!==j):[...S.favorites,j];save();if(typeof feedbackSync13!=='undefined')feedbackSync13.signal({itemKey:'recipe:'+d.name,title:d.name,topic:personal13.classify(d)},'recipe-save',!saved);menu()}))
  if(minutes)actions.append(btn('Plan dinner',()=>{d.servings=2;addPlan(d.name,{start:slot(minutes),minutes,cost:total,recipe:j})}))
- card.append(actions);area.append(card)
+ card.append(actions);area.append(card);makeCoverLink(card,open);icons15(actions)
  }
  if(!seq.length)area.textContent=menuFilter==='Saved'?'Save dishes to build your shortlist.':'No dishes match. Try a different ingredient.'
 }
@@ -1108,7 +1134,7 @@ function navigate(r){
  r.back=routeTitle(current);history.pushState(r,'');showRoute(r)
 }
 function showRoute(r){
- current=r;let {n,view}=r;document.querySelectorAll('.journal iframe,#dailyRead iframe').forEach(f=>{let b=f.parentElement.querySelector('.quick button');if(b&&b.textContent==='Close player')b.click();else f.remove()})
+ current=r;let {n,view}=r;document.querySelectorAll('.journal iframe,#dailyRead iframe').forEach(f=>{let b=f.previousElementSibling;if(b&&b.textContent==='Close player')b.click();else f.remove()})
  $('toast').hidden=true
  for(let b of all('[data-tab]')){b.classList.toggle('active',b.dataset.tab===n);$(b.dataset.tab).hidden=b.dataset.tab!==n}
  document.title='Boston · '+routeTitle(r)
@@ -1244,9 +1270,9 @@ function pick(a){
 function use(n){pick(linked(n));$('ask').value=L.ask=[L.ask,n.body].filter(Boolean).join('\n');save();go('review');$('ask').focus()}
 function refreshMargin(){
  let list=$('recent');list.replaceChildren()
- for(let w of L.words.slice(-3))list.append(btn(fmt(w.start)+'   '+w.text,()=>{if(rec)toast('Replay after recording.');else replay(w.start)}))
+ for(let w of L.words.slice(-3))list.append(btn(fmt(w.start)+'   '+w.text,()=>{if(rec)toast('Replay after recording.');else if(!L.has&&!wave){pick([w]);go('review')}else replay(w.start)}))
  if(!L.words.length)list.append(el('p','small','Your writing stays independent of the transcript. Mark a moment to revisit it after class.'))
- $('progressText').textContent=L.job?'Draft paused at '+fmt(L.job.next)+' · Resume in Transcript':L.lag?'Live draft incomplete · rebuild after class':L.words.length?'English draft · check against audio':''
+ $('progressText').textContent=L.job?'Draft paused at '+fmt(L.job.next)+' · Resume in Transcript':L.lag?'Live draft incomplete · rebuild after class':L.words.length&&!L.has?'Select a passage to study it.':L.words.length?'English draft · check against audio':''
 }
 function session(){
  target=null;$('anchorPanel').hidden=$('versions').hidden=true
@@ -1724,12 +1750,12 @@ const day=()=>Math.floor(Date.parse($('dayDate').value)/86400000)||0
 function feature(){
  $('dailyRead')?.remove()
  let host=text('article','feature','');host.id='dailyRead';$('todayActions').append(host)
- let nav=text('div','quick','');living.status(host);host.append(nav)
+ let nav=text('div','quick','');host.append(nav)
  let pickTopic=document.createElement('select');pickTopic.setAttribute('aria-label','Daily recommendation topic');for(let name of ['News','History','Art','Film','Books','Philosophy','Watch','Learn','Sport','Food'])pickTopic.add(new Option(name,name,false,section===name));pickTopic.onchange=()=>{section=pickTopic.value;cursor=0;feature()};nav.append(pickTopic,btn('Next →',()=>{cursor++;feature()}),btn('Open today’s full edition',()=>{channel='Daily';$('findRead').value='';tab('news')}))
  let all=select9.cultural.includes(section)?reels.distinct(select9.readList(section)):living.picks(section,section==='News'?ranked().map(story):section==='History'?historyRows:section==='Watch'?[...desk10.rows.filter(x=>x.kind==='Watch'&&x.note10),...reels.data,...watch,...ownVideos()]:(S.history8||[]).filter(x=>x.kind===section))
  all=all.filter(x=>!wire11.muted(x))
  if(all.length){show(all[cursor%all.length],host,feature);if(section==='Watch')host.append(btn('Browse all videos',()=>{channel='Watch';$('findRead').value='';tab('news')}))}
- else host.append('No selection in this edition.')
+ else host.append('No selection in this edition.');tidyCard(host)
 }
 function goPlace(p){tab('atlas');requestAnimationFrame(()=>pick(p))}
 function ideas(){
@@ -1961,15 +1987,17 @@ function media(x,box,bar){
  let k=code(x.url)
  if(x.kind!=='Watch'||!/^[-\w]{11}$/.test(k))return
  let seconds=parseInt(new URL(x.url).searchParams.get('t'))||Number(x.at10)||0
- let toggle=btn('Play here',()=>{
+ let toggle=btn('Play video',()=>{
  let frame=box.querySelector('iframe')
- if(frame){frame.remove();box.querySelector('.playerHint12')?.remove();toggle.textContent='Play here';return}
+ if(frame){frame.remove();box.querySelector('.playerHint12')?.remove();toggle.textContent='Play video';toggle.hidden=true;box.querySelector('.screen15')?.removeAttribute('hidden');return}
  frame=document.createElement('iframe');frame.title=x.title;frame.allow='fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true
  frame.referrerPolicy='strict-origin-when-cross-origin';frame.src='https://www.youtube-nocookie.com/embed/'+k+'?start='+seconds
- bar.after(frame);frame.scrollIntoView({block:'nearest'});toggle.textContent='Close player';let tip=document.createElement('p');tip.className='small playerHint12';tip.textContent='If YouTube asks for sign-in or blocks embedded playback, use Watch on YouTube (the original video and timestamp).';frame.after(tip)
+ frame.src+='&autoplay=1';frame.allow+='; autoplay';toggle.hidden=false;box.querySelector('.screen15')?.setAttribute('hidden','');toggle.after(frame);frame.scrollIntoView({block:'nearest'});toggle.textContent='Close player';let tip=document.createElement('p');tip.className='small playerHint12';tip.textContent='If YouTube asks for sign-in or blocks embedded playback, use Watch on YouTube (the original video and timestamp).';frame.after(tip)
  })
  let watched=btn(S.seen9?.[k]?'Mark unwatched':'Mark watched',()=>{S.seen9??={};S.seen9[k]=!S.seen9[k];watched.textContent=S.seen9[k]?'Mark unwatched':'Mark watched';save();if(typeof feedbackSync13!=='undefined')feedbackSync13.signal(x,'watched',S.seen9[k])})
- bar.prepend(toggle);bar.append(watched)
+ const screen=btn('',()=>toggle.click());screen.className='screen15';screen.setAttribute('aria-label','Play '+x.title)
+ const cover=box.querySelector('figure.photo');if(cover){cover.querySelector('figcaption')?.remove();screen.append(cover)}else screen.innerHTML='<img loading="lazy" src="https://i.ytimg.com/vi/'+k+'/hqdefault.jpg" alt="">'
+ screen.insertAdjacentHTML('beforeend','<span><svg width="16" height="16" viewBox="0 0 16 16"><path fill="white" d="M3 1L15 8 3 15Z"/></svg></span>');box.querySelector('.meta')?.before(screen);screen.after(toggle);toggle.hidden=true;bar.append(watched)
  let d=document.createElement('details');d.className='moment9';d.innerHTML='<summary>Note a moment</summary><input placeholder="Time · mm:ss" aria-label="Video time"><textarea rows="2" placeholder="What did you notice?"></textarea><button>Save moment</button>'
  d.querySelector('button').onclick=()=>{
  let clock=d.querySelector('input').value.trim(),body=d.querySelector('textarea').value.trim()
@@ -2425,7 +2453,7 @@ function render(q=''){
  let b=btn(n,()=>{solo=solo===n?'':n;limit=9;press()})
  b.disabled=!enabled(n);b.setAttribute('aria-pressed',solo===n)
  l.append(check);col.append(l,b)
- let msg=!v.ok?(v.rows.length?'Cached · '+v.checked.slice(0,10):'Unavailable'):v.empty?'No new entries':v.rows.length+' items · '+v.rows[0].published
+ let msg=!incoming10[n]?'Preview · feed not connected':!v.ok?(v.rows.length?'Cached · '+v.checked.slice(0,10):'Unavailable'):v.empty?'No new entries':v.rows.length+' items · '+v.rows[0].published
  col.append(elem('small',msg))
  let headline=v.rows[0]?.title
  if(headline)col.append(elem('small',headline,'sample11'))
@@ -2523,20 +2551,13 @@ const simplify12=(()=>{
   const row=$('channels'),buttons=new Map(Array.from(row.children).map(b=>[b.textContent,b]))
   const heading=$('news').querySelector('h1');if(heading)heading.textContent=channel==='Watch'?'Watch':'Discover'
   if(current?.n==='news')document.title='Boston · '+(channel==='Watch'?'Watch':'Discover')
-  const primary=['Daily','Saved','Archive','Sources'];let order=[]
-  if(channel==='Watch'){
-   const b=buttons.get('Daily');b.textContent='Discover';order.push(b)
-   const watch=buttons.get('Watch');watch.textContent='Watch';order.push(watch)
-   order.push(buttons.get('Saved'))
-   // The section already has a source selector; remove the duplicate second button.
-   let copies=[...$('news').querySelectorAll('button')].filter(b=>b.textContent==='Choose video channels');if(copies.length&&[...$('refreshDesk').querySelectorAll('button')].some(b=>b.textContent==='Choose sources'))copies.forEach(b=>b.remove())
-  }else{
-   for(let key of primary){let b=buttons.get(key);if(key==='Daily')b.textContent='Today';order.push(b)}
-   const topics=['Boston','Campus','Sport','Science','Learn','History','Film','Philosophy','Art','Books','Food','For you','Hidden'];let select=el('select');select.setAttribute('aria-label','Explore a topic');select.add(new Option('Explore a topic…',''));for(let key of topics)select.add(new Option(key,key,false,key===channel));select.onchange=()=>buttons.get(select.value)?.click();order.push(select)
-  }
+  const order=['Daily','Boston','Campus','Science','Learn','Film','Art','Books','Philosophy','History','Sport','Food','For you','Saved','Archive','Sources','Hidden'].map(n=>buttons.get(n))
+  buttons.get('Daily').textContent='Today'
+  if(channel==='Watch')order.unshift(buttons.get('Watch'))
+  for(const [name,b] of buttons)b.setAttribute('aria-pressed',String(name===channel))
   row.replaceChildren(...order.filter(Boolean))
-  if(channel==='Daily')renderDot($('storiesList'))
-  if(channel!=='Watch')feedbackPanel($('refreshDesk'))
+  if(channel==='Daily'&&dotEditions12.length)renderDot($('storiesList'))
+  if(channel==='Sources')feedbackPanel($('refreshDesk'))
  }
  const feature=fieldbook.feature
  fieldbook.feature=function(){
@@ -2994,7 +3015,7 @@ function lead(host,p){
  fig.innerHTML=photo(p.id,p.name,'',true)
  let right=el('div')
  right.append(el('small','TODAY IN THE KITCHEN  /  '+p.place),el('h3',p.name),el('p',p.level+' · '+p.time+' min · 2 portions','small'),el('p',p.tip),btn('Ingredients & story',()=>open(p)))
- fig.append(right);host.append(fig)
+ fig.append(right);host.append(fig);fig.querySelector('img')?.addEventListener('click',()=>open(p))
 }
 function recipeInfo(d,host){
  let p=plate(d);if(!p)return
@@ -3052,9 +3073,9 @@ const personal13=(()=>{
  if(region==='All'&&cuisine==='All'&&menuFilter==='All'&&!menuQuery)explore14.lead(holder,explore14.today())
  let count=0;for(let card of [...list.children]){let title=card.querySelector('h3')?.textContent;let dish=S.dishes.find(x=>x.name===title);if(!dish)continue;let cat=classify(dish);let keep=(cuisine==='All'||cuisine===cat)&&(region==='All'||opts.includes(cat));card.hidden=!keep;if(keep){count++;card.querySelector('.meta')?.append(' · '+cat)}}
  if(!count&&list.children.length)holder.append(el('p','No built-in recipes in this cuisine yet. The source library below can offer an accessible starting point.','small'));
- let guides=el('details','','recipeSources13');guides.open=cuisine!=='All';guides.append(el('summary','Curated recipe sources by cuisine'));let choices=links.filter(x=>(cuisine==='All'||cuisine===x[0])&&(region==='All'||opts.includes(x[0])));for(let x of choices)guides.append(recipeGuide(x));if(!choices.length)guides.append(el('p','No verified guide in this region yet; keep the category for a future edition.','small'));holder.append(guides);filter.after(holder)
+ let guides=el('details','','recipeSources13');guides.open=cuisine!=='All';guides.append(el('summary','Curated recipe sources by cuisine'));let choices=links.filter(x=>(cuisine==='All'||cuisine===x[0])&&(region==='All'||opts.includes(x[0])));for(let x of choices)guides.append(recipeGuide(x));if(!choices.length)guides.append(el('p','No verified guide in this region yet; keep the category for a future edition.','small'));holder.append(guides);filter.after(holder);$('browse').querySelectorAll('.recipeSources13').forEach(n=>n.remove());list.after(guides)
  }
- const oldPress=press;press=function(){oldPress();const row=$('channels');if(channel==='Watch')row.append(btn(allowCovers?'Hide YouTube covers':'Load YouTube covers',()=>{allowCovers=!allowCovers;press()}));if(channel!=='Watch'){let b=btn('Watch',()=>{channel='Watch';$('findRead').value='';press()});row.prepend(b)}else subscriptions($('storiesList'));let old=$('refreshDesk').querySelector('.feedbackPanel12');old?.remove();feedbackSync13.panel($('refreshDesk'))
+ const oldPress=press;press=function(){oldPress();const row=$('channels');if(channel!=='Watch'){let b=btn('Watch',()=>{channel='Watch';$('findRead').value='';press()});row.prepend(b)}else subscriptions($('storiesList'));let old=$('refreshDesk').querySelector('.feedbackPanel12');old?.remove();if(channel==='Sources')feedbackSync13.panel($('refreshDesk'));tidyPress()
  // Keep film and sports facets on their own shelves, not a second set of top-level tabs.
  if(['Film','Sport'].includes(channel))explore14.facets($('storiesList'),channel)
  }
@@ -3065,7 +3086,7 @@ const personal13=(()=>{
   if(c)card(c.title,'Culture · '+c.kind,c.body?.slice(0,165)+'…',()=>{channel=c.kind;$('findRead').value=c.title;tab('news')},photo(c.key,c.title));
  }
  function setup(){let nav=document.querySelector('header nav');let top=[...nav.children];for(let b of top){if(b.textContent==='Watch'||b.textContent==='Research')b.style.display='none';if(b.dataset.tab==='class')b.textContent='Study'};let heading=$('exploreHead')?.querySelector('h2');if(heading)heading.textContent='Optional picks · not scheduled';fieldbook.ideas=optionalPicks;optionalPicks();if(current?.n==='news')press();else if(current?.n==='food'&&current.view==='browse')menu();feedbackSync13.read().then(()=>{if(current?.n==='news')press();if(current?.n==='day')optionalPicks()})}
- return {setup,cuisineTree,classify}
+ return {setup,cuisineTree,classify,previewSubscriptions:subscriptions}
 })()
 
 ;
@@ -3077,4 +3098,141 @@ document.addEventListener('click',e=>{
 },true)
 for(const t of ['drop','paste'])document.addEventListener(t,e=>{if((e.dataTransfer||e.clipboardData)?.files?.length){e.preventDefault();e.stopImmediatePropagation();toast(privateOnly)}},true)
 document.getElementById('recstate').textContent='Demo transcript · no audio or microphone · local notes'
-boot().then(()=>{if(!S.demoOpened){S.demoOpened=true;if(!today().items.length)sample();save()}}).catch(e=>{warn('Startup interrupted. '+e.message);console.error(e)})
+const symbols15={'Investigate':'compass','Save':'star','Unsave':'star','Undo save':'star','Hide':'eye-off','Undo hide':'eye','Add to My day':'calendar-plus','Add to my day':'calendar-plus','Plan dinner':'calendar-plus','Mark watched':'circle-check','Mark unwatched':'circle-check','Follow in Boston':'user-plus','Following in Boston':'user-check','Recipe':'cooking-pot','Lecture notes':'notebook-pen','New lecture':'plus','Go':'arrow-right','Speak':'mic','Print / PDF':'printer','Type':'type','Pen':'pen','Red pen':'pen','Undo ink':'undo','Image / video':'image','Dictate':'mic','Edit':'pencil','Directions':'navigation','Shopping list':'shopping-basket','Save moment':'bookmark','More ideas →':'refresh-cw','Next →':'arrow-right','Open today’s full edition':'newspaper','Keep note ↵':'corner-down-left','Mark moment':'bookmark','Download list':'download','Rate this selection':'message-square','Note a moment':'notebook-pen'}
+function icon15(b,name,label){
+ if(!b||!name)return
+ const c=lucide.icons[name.replace(/(^|-)(.)/g,(_,a,t)=>t.toUpperCase())]
+ if(!c)return
+ b.title=label;b.setAttribute('aria-label',label);b.classList.add('glyph15')
+ b.classList.toggle('active15',/Unsave|Undo save|unwatched|Following|^★|Red pen/.test(label))
+ b.replaceChildren(lucide.createElement(c))
+}
+function icons15(host){
+ if(!host)return
+ for(let b of host.querySelectorAll('button,summary')){
+ const label=b.textContent.trim()
+ if(b.closest('.more15')||!label||b.querySelector('img,figure')||b.closest('.feedback9')&&b.tagName==='BUTTON')continue
+ icon15(b,symbols15[label]||(/^[☆★] Follow/.test(label)?'bell':null),label)
+ }}
+function makeCoverLink(a,open){
+ const img=a.querySelector('.dishPic'),title=a.querySelector('h3')
+ if(!title)return
+ const b=btn(title.innerText||title.textContent,open);b.className='title15';title.replaceChildren(b)
+ if(img){img.style.cursor='pointer';img.onclick=open}
+}
+function tidyCard(a){
+ if(!a||a.dataset.tidy)return;a.dataset.tidy='1'
+ const title=a.querySelector('h3 a')
+ const cover=a.querySelector(':scope > figure.photo:not(:has(button))')
+ const body=a.querySelector('.synopsis')
+ if(title&&body&&!a.querySelector('.screen15')){
+ let read=btn(title.textContent.replace(/↗/g,''),()=>{const d=document.createElement('dialog');d.className='reader15'
+ let close=btn('Close',()=>d.close());icon15(close,'x','Close reader');d.append(close)
+ for(let v of [cover,a.querySelector('.meta'),title.parentElement,...a.querySelectorAll('.origin10,.synopsis,.lens')]){
+ if(!v)continue;let copy=v.cloneNode(true);if(copy.tagName==='H3')copy.textContent=read.textContent;d.append(copy)}
+ let link=title.cloneNode(true);link.hidden=false;link.textContent='Read original ↗';d.append(link)
+ let inv=a.querySelector('[aria-label="Investigate"]');if(inv)d.append(btn('Investigate',()=>{d.close();inv.click()}))
+ d.onclose=()=>d.remove();document.body.append(d);d.showModal()})
+ read.className='title15';title.after(read);title.hidden=true
+ if(cover){cover.style.cursor='pointer';cover.onclick=e=>{if(!e.target.closest('a')&&e.target.tagName!=='IMG')read.click()}}
+ }
+ const bar=a.querySelector('.quick:has(button:not([id]))')
+ for(let b of a.querySelectorAll('button'))if(b.textContent==='Investigate'){
+ const rail=b.parentElement;rail.classList.add('rail15')
+ const less=document.createElement('details');less.className='more15'
+ const sum=document.createElement('summary');icon15(sum,'ellipsis','More actions');less.append(sum)
+ for(let child of [...rail.children]){
+ let t=child.textContent.trim()
+ if(/^(Investigate|Save|Unsave|Undo save|Cook this|Find facilities)$/.test(t))continue
+ if(t==='Map'){icon15(child,'map-pin','View on map');continue}if(child.matches('a')&&/Read original|Watch on YouTube/.test(t)){icon15(child,'arrow-up-right',t);continue}
+ less.append(child)}
+ for(let v of a.querySelectorAll('.feedback9,.moment9')){v.open=true;less.append(v)}
+ if(less.children.length>1)rail.append(less)
+ break}
+ icons15(a)
+}
+function tidyPress(){
+ shelf15();$('news').dataset.channel=channel
+ for(const a of $('storiesList').querySelectorAll('article.journal,article.story'))tidyCard(a)
+ for(let el of $('storiesList').querySelectorAll('.sources10,.sub13')){if(channel!=='Sources')el.hidden=true}
+ let prefs=$('sources').parentElement;prefs.hidden=channel!=='Sources'
+ const src=$('refreshDesk')
+ for(let d of src.querySelectorAll('details'))if(channel!=='Sources')d.hidden=true
+ if(channel==='Sources'){let subs=$('storiesList').querySelector('.sub13');if(!subs)personal13.previewSubscriptions?.($('storiesList'))}if(channel==='Sources')for(let d of src.querySelectorAll('details'))d.open=true
+ if(channel==='Watch'){
+ let more=$('storiesList').querySelector('.moreReels');if(more)$('storiesList').append(more)
+ const form=$('clipForm');$('storiesList').after(form)
+ }
+ for(let b of $('storiesList').querySelectorAll(':scope > button'))if(/World news & source settings|Choose video channels/.test(b.textContent))b.hidden=true
+}
+function tidyDay(){
+ icons15($('plans'));icons15($('addTask'));icons15($('exploreHead'))
+ for(let b of $('plans').querySelectorAll('.quick>a'))icon15(b,'arrow-up-right',b.textContent)
+ for(let b of $('plans').querySelectorAll('.agenda b'))b.textContent=b.textContent.replace(/^Sample · /,'')
+}
+const actions15=()=>{for(const h of ['tools','quickView','class','single','monthly','lTabs']){
+ let host=$(h);if(!host)continue
+ if(h==='class')host=host.querySelector('.rail')
+ if(h==='single'||h==='monthly')continue
+ icons15(host)}
+ icon15($('new'),'plus','New lecture');icon15($('storage'),'hard-drive','My files')
+}
+const obs15=new MutationObserver(rows=>{for(const {target:t} of rows)if(t.matches?.('.glyph15')&&t.textContent.trim())icon15(t,symbols15[t.textContent.trim()]||(/^[☆★]/.test(t.textContent)?'bell':null),t.textContent.trim())})
+obs15.observe(document.body,{childList:true,subtree:true})
+window.addEventListener('click',()=>requestAnimationFrame(actions15),true)
+setTimeout(actions15,300)
+function shelf15(){
+ const host=$('storiesList'),q=$('findRead').value.trim().toLowerCase()
+ const rows=[]
+ const place=(id,title,body,question)=>{
+ let p=collection7.places.find(x=>x.photo===id)
+ if(p)rows.push({kind:channel,topic:channel,key:id,tag:channel+' · '+p.n,body,title,url:p.u,q:question,place15:p})
+ }
+ const movie=(code,body,q)=>{
+ let x=reels.data.find(y=>y.code===code)
+ if(x)rows.push({...x,body,q,note10:'Viewing exercise · public video'})
+ }
+ if(channel==='Philosophy')rows.push({kind:'Philosophy',topic:'Philosophy',tag:'Plato · Phaedo / Jacques-Louis David · 1787',title:'Who is allowed to witness a death?',key:'reader0',body:'In the opening exchange of the Phaedo, Echecrates asks whether the narrator was there himself. Phaedo lists the witnesses and reports that Plato was ill. Now look at the figure seated with his back to Socrates in David’s painting. The painter places Plato beside a death that reaches the reader through reported speech. That choice gives a writer the visual authority of an eyewitness.',q:'Does the image make a claim about who was in the room, or about whose account survived? Compare the two kinds of evidence.',url:'https://classics.mit.edu/Plato/phaedo.html'})
+ if(channel==='Books')place('bld1','Try a page in Bates Hall','Read the first paragraph of a novel twice. First mark only what the narrator could physically observe. On the second pass mark every statement that depends on access to someone else’s mind. The switch may take place inside a sentence. In a reading room you can see heads tilt and books close. A novelist can also tell you what the reader expected to find.','Rewrite one inference as a visible gesture. What was lost?')
+ if(channel==='Campus'){
+ place('bld7','Why does the tower look off balance?','Trace the outside corner of the lowest floor with your eye. Now follow it upward. A floor can project beyond the one below if internal members transfer its load back toward the supports. The projecting edge creates a turning moment. A photograph reveals the offset, but cannot tell you where the actual forces travel.','If a force of 10 kN acts two metres beyond a support, its moment is 20 kN·m. What changes if the projection doubles?')
+ place('bld10','Before choosing a screening','Pick one programme at the Harvard Film Archive. Compare the format and running time on the listing with the edition you have seen. A change of projection speed can change the duration even when no scene was removed.','What would you check before calling a copy incomplete?')
+ }
+ if(channel==='Boston')place('bld12','What does the river edge let you do?','Follow a route from a residential street to the Charles River on the aerial map. A park can sit almost beside a neighbourhood yet be hard to enter if the nearest crossing is far away. Compare walking distance with the straight line before choosing where to start.','Where would one crossing make the largest difference?')
+ if(channel==='Sport')place('bld3','How a wall changes an outfielder’s decision','Imagine two balls leaving the bat at the same speed. One clears a low fence, while the other hits a tall wall and returns to the field. The second play gives the runner and the defender a new decision. Watch the fielder’s first step before the impact, then the runner’s turn at first base.','Which component of velocity reverses on an ideal smooth vertical wall?')
+ if(channel==='Science'||channel==='Learn'){
+ movie('spUNpyF58BY','Start with the 440 Hz and 445 Hz tones in Study. Add their pressure signals and the loudness pulses five times per second. A frequency decomposition of the ideal sum still has two input frequencies. The five pulses are a pattern in the envelope. Watch how the rotating construction isolates a frequency.','How long must you listen for the tones to slip one complete cycle relative to one another?')
+ movie('1I1vxu5qIUM','Follow one packet from an antenna to a receiver. Keep the carrier oscillation separate from the slower changes that encode information. If you sketched the electric field for one microsecond, what would count as a change in the data?','Does doubling the carrier frequency necessarily double how many bits arrive each second?')
+ }
+ if(channel==='Film'){
+ movie('oz49vQwSoTE','Stop at the frame before a transition. Mark the moving edge, its direction, and the position of the face. Advance across the cut. If the gesture continues but the location changes, the eye can accept the motion before it recognises the new place.','Would reversing the movement make the change of location easier to notice?')
+ movie('3FOzD4Sfgag','Try one transition twice. Mute it and mark the instant the next shot becomes predictable. Then bring the sound back. A sound cue can make you expect an entrance before anyone crosses the frame.','Which part of the joke disappears when the sound is late?')
+ }
+ if(channel==='Food')for(const p of plates14)rows.push({kind:'Food',topic:'Food',url:p.recipe,key:p.id,title:p.name,tag:p.place,body:p.tip,q:p.history})
+ const seen=new Set([...host.querySelectorAll('h3 a')].map(a=>a.href))
+ const frag=document.createDocumentFragment()
+ for(const x of rows){
+ if(!x.url||seen.has(x.url)||S.reading[x.url]==='Hidden'||![x.title,x.tag,x.body,x.q].join(' ').toLowerCase().includes(q))continue
+ let a=document.createElement('article');a.className='journal';fieldbook.show(x,a,press)
+ if(x.place15)a.querySelector('.quick')?.prepend(btn('Map',()=>{tab('atlas');requestAnimationFrame(()=>pick(x.place15))}))
+ if(!host.children.length)host.textContent=''
+ frag.append(a)
+ }
+ if(channel==='Learn')host.append(frag);else host.prepend(frag)
+}
+function views15(bounds){
+ const side=$('atlas').querySelector('aside')
+ if(!side)return
+ let row=$('views15')
+ if(!row){row=document.createElement('div');row.id='views15';$('lookup').after(row)}
+ const center=map.getCenter()
+ const visible=[...sites,...collection7.places].filter(p=>bounds.contains([p.x,p.y])&&allowedImages.has(photos[p.photo||venuesByName[p.n]]?.[0])&&groups.some(g=>g[2].test(p.a)&&visibleGroups.has(g[0])))
+ const dist=p=>Math.hypot((p.x-center.lng)*.74,p.y-center.lat)
+ let near=visible.sort((a,b)=>dist(a)-dist(b)).slice(0,6)
+ let sig=near.map(p=>p.n).join('|')
+ if(row.dataset.sig===sig)return
+ row.dataset.sig=sig;row.hidden=!near.length
+ row.replaceChildren(...near.map(p=>{const b=btn('',()=>pick(p));b.innerHTML=photo(p.photo||venuesByName[p.n],p.n);b.append(document.createTextNode(p.n));return b}))
+}
+
+boot().then(()=>{tidyDay();actions15();if(!S.demoOpened){S.demoOpened=true;if(!today().items.length)sample();save()}}).catch(e=>{warn('Startup interrupted. '+e.message);console.error(e)})
