@@ -687,7 +687,7 @@ function suggest(){
  homeVisual();$('deliveryLinks').innerHTML=marketLinks()
  if(prev)$('next').append(btn('Repeat · '+prev.name,()=>addPlan(prev.name,{...prev,key:id(),lecture:null,done:false,start:''})))
  let l=S.sessions.find(x=>x.has||x.notes.length||x.board?.length)
- if(l)$('next').append(btn('Review '+(l.name||l.date),()=>{if(hold())return tab('class');tab('class',null,{lecture:l.id})}))
+ if(l&&!/^Sample lecture/.test(l.name))$('next').append(btn('Review '+(l.name||l.date),()=>{if(hold())return tab('class');tab('class',null,{lecture:l.id})}))
 
 }
 let dictating=false
@@ -724,7 +724,7 @@ function ranked(){
  return edition.filter(x=>S.reading[x[4]]!=='Hidden').sort((a,b)=>score(b)-score(a)||b[2].localeCompare(a[2]))
 }
 function press(){refreshUI();living.status($('refreshDesk'));$("clipForm").hidden=channel!=="Watch";
- $('channels').replaceChildren(...['Daily','Sources','Boston','Campus','Sport','Art','Film','Books','Philosophy','Watch','History','Science','Learn','Food','For you','Archive','Saved','Hidden'].map(n=>{let b=btn(n,()=>{refreshId++;focusFeed=null;$('refreshStatus').textContent='';channel=n;$('findRead').value='';press()});if(channel===n)b.className='black';return b}))
+ $('channels').replaceChildren(...['Daily','Sources','Boston','Campus','Sport','Art','Film','Books','Philosophy','Watch','History','Science','Learn','Food','Archive','Saved','Hidden'].map(n=>{let b=btn(n,()=>{refreshId++;focusFeed=null;$('refreshStatus').textContent='';channel=n;$('findRead').value='';press()});if(channel===n)b.className='black';return b}))
  $('sources').innerHTML='Latest on source sites · '+Object.entries(desk).map(([n,u])=>ext(u,n)).join(' · ')
  let q=$('findRead').value.toLowerCase(),list=q?edition.filter(x=>(x.join(' ')+' '+(collection7.notes[x[4]]||S.feedNotes?.[x[4]]||'')).toLowerCase().includes(q)&&(channel!=='Saved'||S.reading[x[4]]==='Saved')):focusFeed?focusFeed.filter(x=>S.reading[x[4]]!=='Hidden'):channel==='For you'?curated():edition.filter(x=>x[0]===channel?S.reading[x[4]]!=='Hidden':S.reading[x[4]]===channel)
  if(channel==='Daily')return library16(q)
@@ -736,7 +736,7 @@ function press(){refreshUI();living.status($('refreshDesk'));$("clipForm").hidde
  let old=edition.filter(x=>x[0]===channel&&S.reading[x[4]]!=='Hidden'&&!choices.some(y=>y.url===x[4])&&(!q||(x.join(' ')+(collection7.notes[x[4]]||'')).toLowerCase().includes(q)))
  drawPress(old)
  if(!old.length)$('storiesList').replaceChildren()
- else $('storiesList').prepend(Object.assign(document.createElement('h3'),{className:'shelfLabel',textContent:'From the archive'}))
+ 
  fieldbook.curatedShelf(choices)
  return
  }
@@ -980,7 +980,7 @@ function menu(){
  return menuFilter==='All'||menuFilter==='World kitchen'&&d.description||menuFilter==='Saved'&&S.favorites.includes(j)||menuFilter==='Under 25 min'&&minutes<25||menuFilter==='Pasta'&&noodles.some(x=>x[1]===d.name)||menuFilter==='Pizza'&&/crust|flatbread/i.test(d.name)||menuFilter==='Rice & noodles'&&/rice|ramen|congee/i.test(d.name)
  })
  let priority=d=>['Margherita on a ready-made crust','Chili prawn linguine','Weeknight bean chili','Chicken fried rice','Chili ramen with egg','Fettuccine Alfredo'].indexOf(d.name)
- seq.sort((a,b)=>{const favorite=Number(S.favorites.includes(b.j))-Number(S.favorites.includes(a.j));if(favorite)return favorite;let p=x=>!mealImages[x.d.name]&&!x.d.plate14?30:priority(x.d)<0?(photos[foodKey(x.d)]?10:20):priority(x.d);return p(a)-p(b)})
+ seq.sort((a,b)=>{const favorite=Number(S.favorites.includes(b.j))-Number(S.favorites.includes(a.j));if(favorite)return favorite;let p=x=>table18.some(t=>t.id===x.d.plate14)?table18.findIndex(t=>t.id===x.d.plate14)-12:!mealImages[x.d.name]&&!x.d.plate14?30:priority(x.d)<0?(photos[foodKey(x.d)]?10:20):priority(x.d);return p(a)-p(b)})
  area.replaceChildren()
  for(let {d,j,minutes,total,rows} of seq){
  let card=document.createElement('article'),saved=S.favorites.includes(j),k=foodKey(d)
@@ -1101,7 +1101,7 @@ $('photoCredits').innerHTML=Object.entries(photos).filter(([k])=>typeof k==='str
 
 ;
 let current=null
-const names={day:'My day',atlas:'Map',food:'Kitchen',class:'Lecture',news:'Discover'}
+const names={day:'My day',atlas:'Map',food:'Kitchen',class:'Lecture',news:'Library',headlines:'News',learn:'Learn',arts:'Arts',sport:'Sport'}
 const routeTitle=r=>({browse:'Menu',recipe:'Recipe',trip:'Shopping list',paper:'Lecture paper',review:'Transcript',research:'Research',practice:'Practice',markets:'Groceries'}[r.view]||names[r.n])
 function syncRoute(){if(current)history.replaceState(current,'')}
 function rememberRecipe(){if(current?.view==='recipe'){current.recipe=S.selected;syncRoute()}}
@@ -1166,6 +1166,7 @@ function showRoute(r){
  $('carry').hidden=view!=='markets';map?.resize();leaflet?.invalidateSize();flatLabels();aerial10.start()
  }
  if(n==='news')press()
+ if(document.getElementById(n)?.classList.contains('press18'))render18(r)
  scrollTo(0,r.scroll||0)
 }
 function recordingLink(){
@@ -1177,7 +1178,7 @@ $('previous').onclick=()=>history.back()
 $('copyPacket').onclick=async()=>{try{await navigator.clipboard.writeText($('packet').value);toast('Copied. Paste into ChatGPT when ready.')}catch{$('packet').select();toast('Press Ctrl or Cmd + C to copy.')}}
 function initRoutes(){
  history.scrollRestoration='manual'
- let initial=history.state?.n in names?history.state:{n:location.hash==='#study'?'class':location.hash==='#atlas'?'atlas':'day'}
+ let initial=history.state?.n in names?history.state:{n:({'#arts':'arts','#learn':'learn','#news':'headlines','#sport':'sport'})[location.hash.slice(0)]|| (location.hash==='#study'?'class':location.hash==='#atlas'?'atlas':'day')}
  showRoute(initial);syncRoute()
  addEventListener('popstate',e=>{if(e.state?.n in names)showRoute(e.state)})
 }
@@ -1737,7 +1738,7 @@ function show(x,box,again){
 function extraList(q){
  let host=$('storiesList')
  if(channel!=='Saved'||!host.children.length)host.replaceChildren()
- let all=reels.distinct([...living.list,...select9.permanent,...(S.history8||[]),...ownVideos(),...explore14.additions,...reels.data,...desk10.rows,...explore14.uploads,...watch,...historyRows].filter(x=>(channel==='Saved'||channel==='Archive'||!wire11.muted(x))&&(channel==='Daily'&&living.list.includes(x)||channel==='Archive'&&(S.history8||[]).includes(x)&&!living.list.some(v=>v.url===x.url)||channel===x.kind||channel==='Saved'&&S.reading[x.url]==='Saved')&&[x.title,x.body,x.tag,x.q].join(' ').toLowerCase().includes(q)))
+ let all=reels.distinct([...living.list,...essays18.filter(e=>e[10].length===11).map(e=>({kind:'Watch',title:e[4],body:e[5],q:e[6],source:e[2],url:'https://www.youtube.com/watch?v='+e[10],topic:e[1],tag:e[1]+' · '+e[2]+' · '+e[3],note10:'Viewing task based on the creator description.'})),...select9.permanent,...(S.history8||[]),...ownVideos(),...explore14.additions,...reels.data,...desk10.rows,...explore14.uploads,...watch,...historyRows].filter(x=>(channel==='Saved'||channel==='Archive'||!wire11.muted(x))&&(channel==='Daily'&&living.list.includes(x)||channel==='Archive'&&(S.history8||[]).includes(x)&&!living.list.some(v=>v.url===x.url)||channel===x.kind||channel==='Saved'&&S.reading[x.url]==='Saved')&&[x.title,x.body,x.tag,x.q].join(' ').toLowerCase().includes(q)))
  if(['Watch','Daily'].includes(channel)){
  let jump=btn(channel==='Watch'?'Choose video channels':'World news & source settings',()=>wire11.open(channel==='Watch'?'Video · engineering':'World'))
  host.append(jump);desk10.status(host)
@@ -2582,9 +2583,9 @@ const simplify12=(()=>{
  press=function(){
   fullPress()
   const row=$('channels'),buttons=new Map(Array.from(row.children).map(b=>[b.textContent,b]))
-  const heading=$('news').querySelector('h1');if(heading)heading.textContent=channel==='Watch'?'Watch':'Discover'
-  if(current?.n==='news')document.title='Boston · '+(channel==='Watch'?'Watch':'Discover')
-  const order=['Daily','Boston','Campus','Science','Learn','Film','Art','Books','Philosophy','History','Sport','Food','For you','Saved','Archive','Sources','Hidden'].map(n=>buttons.get(n))
+  const heading=$('news').querySelector('h1');if(heading)heading.textContent=channel==='Watch'?'Watch':'Library'
+  if(current?.n==='news')document.title='Boston · '+(channel==='Watch'?'Watch':'Library')
+  const order=['Daily','Boston','Campus','Science','Learn','Film','Art','Books','Philosophy','History','Sport','Food','Saved','Archive','Sources','Hidden'].map(n=>buttons.get(n))
   buttons.get('Daily').textContent='Today'
   if(channel==='Watch')order.unshift(buttons.get('Watch'))
   for(const [name,b] of buttons)b.setAttribute('aria-pressed',String(name===channel))
@@ -3054,7 +3055,7 @@ function recipeInfo(d,host){
  let p=plate(d);if(!p)return
  host.append(el('p',p.place+' · '+p.level,'meta'),el('p',p.history),el('p','Substitution · '+p.swap))
  let links=el('div','','quick')
- links.innerHTML=ext(p.recipe,'Source recipe')+' '+ext(p.reference,'History')+' '+ext(p.photo,'Original photo')+' '+ext('https://creativecommons.org/licenses/'+p.license+'/',p.credit+' · CC '+p.license.replace('/',' ').toUpperCase()+(p.imageUrl?'':' · resized'))
+ links.innerHTML=table18.includes(p)?ext(p.recipe,'Recipe & photograph · '+p.credit):ext(p.recipe,'Source recipe')+' '+ext(p.reference,'History')+' '+ext(p.photo,'Original photo')+' '+ext('https://creativecommons.org/licenses/'+p.license+'/',p.credit+' · CC '+p.license.replace('/',' ').toUpperCase()+(p.imageUrl?'':' · resized'))
  host.append(links,el('p','Boston adaptation · planning times and quantities are estimates. Photo shows a serving example.','small'))
  select9.feedback({url:p.recipe,title:p.name,topic:p.cuisine,kind:'Food'},links)
 }
@@ -3090,7 +3091,7 @@ const personal13=(()=>{
   select.onchange=()=>{selected=select.value;paint()};controls.append(select,btn('Channels',()=>{channelView='channels';paint()}),btn('Recent uploads',()=>{channelView='videos';paint()}));d.append(controls,items);paint();host.prepend(d);
  }
  const cuisineTree={
- 'East Asia':['Chinese','Japanese','Korean'],'Southeast Asia':['Thai','Vietnamese','Indonesian / Malaysian'],'South Asia':['Indian','Pakistani / Bangladeshi','Sri Lankan'],'West Asia / North Africa':['Levantine','Persian','Turkish','Egyptian','Maghrebi / North African'],'Europe':['Italian','French','Iberian','Greek / Balkan','Central / Northern / Eastern European','Mediterranean (broad)'],'Sub-Saharan Africa':['West African','East African','Southern African'],'Americas':['Mexican / Tex-Mex','Caribbean','Colombian','Brazilian / Andean','American regional'],'Oceania':['Australian / Pacific'],'Other':['Fusion / personal','Unclassified']};
+ 'East Asia':['Yunnan','Hunan','Chinese','Japanese','Korean'],'Southeast Asia':['Thai','Vietnamese','Indonesian / Malaysian'],'South Asia':['Indian','Pakistani / Bangladeshi','Sri Lankan'],'West Asia / North Africa':['Levantine','Persian','Turkish','Egyptian','Maghrebi / North African'],'Europe':['Italian','French','Iberian','Greek / Balkan','Central / Northern / Eastern European','Mediterranean (broad)'],'Sub-Saharan Africa':['West African','East African','Southern African'],'Americas':['Mexican / Tex-Mex','Caribbean','Colombian','Brazilian / Andean','American regional'],'Oceania':['Australian / Pacific'],'Other':['Fusion / personal','Unclassified']};
  const links=[
  ['Japanese','Oyakodon (chicken and egg rice bowl)','25 min · one-pan','Chicken, onion and lightly beaten egg in dashi. Control the egg texture by adding it in stages; adjust portions to how many people are eating, cook chicken through.','https://www.justonecookbook.com/oyakodon/','','Yamada Taro · public domain; serving example','https://commons.wikimedia.org/wiki/File:Oyakodon_(Chicken_And_Egg_On_Rice).jpg'],
  ['Chinese','Tomato and egg stir-fry','Home-style technique','Cook eggs separately before adding tomatoes; taste the sauce for sweet-acid balance.','https://thewoksoflife.com/stir-fried-tomato-and-egg/'],
@@ -3102,11 +3103,11 @@ const personal13=(()=>{
  function classify(d){if(d.plate14)return explore14.plate(d)?.cuisine||d.tag;let tag=(d.tag||'').toLowerCase(),name=d.name.toLowerCase();if(/japanese|oyakodon|ramen|teriyaki/.test(tag+' '+name))return 'Japanese';if(/chinese|fried rice|egg drop soup|congee/.test(tag+' '+name))return 'Chinese';if(/korean/.test(tag+' '+name))return 'Korean';if(/thai/.test(tag))return 'Thai';if(/indian|dal/.test(tag+' '+name))return 'Indian';if(/egypt|koshari/.test(tag+' '+name))return 'Egyptian';if(/levantine|middle eastern/.test(tag))return 'Levantine';if(/north african|shakshuka/.test(tag+' '+name))return 'Maghrebi / North African';if(/spanish/.test(tag))return 'Iberian';if(/bulgarian|greek/.test(tag))return 'Greek / Balkan';if(/tex-mex|fajitas|fish tacos/.test(tag+' '+name))return 'Mexican / Tex-Mex';if(/american/.test(tag)||/bean chili|lentil chili|banana pancakes/.test(name))return 'American regional';if(/french/.test(tag))return 'French';if(/mediterranean/.test(tag))return 'Mediterranean (broad)';if(/italian|pasta|pizza|linguine|alfredo|fettuccine|spaghetti|penne|lasagna/.test(tag+' '+name))return 'Italian';return 'Unclassified'}
  let region='All',cuisine='All';const originalMenu=menu;
  function recipeGuide(x){let a=el('article','','journal kitchenGuide13');if(x[5]){let fig=el('figure');const im=el('img');im.src=x[5];im.alt=x[1];fig.append(im,el('figcaption',x[6]));if(x[7])fig.append(linked('Photo source',x[7]));a.append(fig)}a.append(el('p',x[0]+' · '+x[2],'meta'),el('h3',x[1]),el('p',x[3]),linked('Read the complete recipe ↗',x[4]));let bar=el('div','','quick');a.append(bar);select9.feedback({url:x[4],title:x[1],topic:x[0],kind:'Food'},bar);return a}
- menu=function(){originalMenu();const list=$('menuGrid'),filter=$('mealFilters'),guide=$('cuisineGuides13');guide?.remove();const holder=el('div','','cuisine13');holder.id='cuisineGuides13';const r=el('select');r.setAttribute('aria-label','Cuisine region');r.add(new Option('All regions','All'));Object.keys(cuisineTree).forEach(x=>r.add(new Option(x,x,false,x===region)));const c=el('select');c.setAttribute('aria-label','Cuisine');c.add(new Option('All cuisines','All'));const opts=region==='All'?Object.values(cuisineTree).flat():cuisineTree[region]||[];for(let x of opts)c.add(new Option(x,x,false,x===cuisine));r.onchange=()=>{region=r.value;cuisine='All';menu()};c.onchange=()=>{cuisine=c.value;menu()};const nav=el('div','','quick');nav.append(r,c);holder.append(el('h2','Browse by cuisine'),nav,el('p','Cuisine is independent of cooking time, dish type and your saved recipes. Choose a region, then a cuisine.','small'));
+ menu=function(){originalMenu();const list=$('menuGrid'),filter=$('mealFilters'),guide=$('cuisineGuides13');guide?.remove();const holder=el('div','','cuisine13');holder.id='cuisineGuides13';const r=el('select');r.setAttribute('aria-label','Cuisine region');r.add(new Option('All regions','All'));Object.keys(cuisineTree).forEach(x=>r.add(new Option(x,x,false,x===region)));const c=el('select');c.setAttribute('aria-label','Cuisine');c.add(new Option('All cuisines','All'));const opts=region==='All'?Object.values(cuisineTree).flat():cuisineTree[region]||[];for(let x of opts)c.add(new Option(x,x,false,x===cuisine));r.onchange=()=>{region=r.value;cuisine='All';menu()};c.onchange=()=>{cuisine=c.value;menu()};const nav=el('div','','quick');nav.append(r,c);for(const name of ['All','Yunnan','Hunan','Italian']){const b=btn(name==='All'?'All cuisines':name,()=>{region='All';cuisine=name;menu()});b.setAttribute('aria-pressed',String(cuisine===name&&region==='All'));nav.append(b)}holder.append(nav);
  if(region==='All'&&cuisine==='All'&&menuFilter==='All'&&!menuQuery)explore14.lead(holder,explore14.today())
  let count=0;for(let card of [...list.children]){let title=card.querySelector('h3')?.textContent;let dish=S.dishes.find(x=>x.name===title);if(!dish)continue;let cat=classify(dish);let keep=(cuisine==='All'||cuisine===cat)&&(region==='All'||opts.includes(cat));card.hidden=!keep;if(keep){count++;card.querySelector('.meta')?.append(' · '+cat)}}
  if(!count&&list.children.length)holder.append(el('p','No built-in recipes in this cuisine yet. The source library below can offer an accessible starting point.','small'));
- let guides=el('details','','recipeSources13');guides.open=cuisine!=='All';guides.append(el('summary','Curated recipe sources by cuisine'));let choices=links.filter(x=>(cuisine==='All'||cuisine===x[0])&&(region==='All'||opts.includes(x[0])));for(let x of choices)guides.append(recipeGuide(x));if(!choices.length)guides.append(el('p','No verified guide in this region yet; keep the category for a future edition.','small'));holder.append(guides);filter.after(holder);$('browse').querySelectorAll('.recipeSources13').forEach(n=>n.remove());list.after(guides)
+ let guides=el('details','','recipeSources13');guides.open=cuisine!=='All';guides.append(el('summary','Curated recipe sources by cuisine'));let choices=links.filter(x=>(cuisine==='All'||cuisine===x[0])&&(region==='All'||opts.includes(x[0])));for(let x of choices)guides.append(recipeGuide(x));if(!choices.length)guides.hidden=true;holder.append(guides);filter.after(holder);$('browse').querySelectorAll('.recipeSources13').forEach(n=>n.remove());list.after(guides)
  }
  const oldPress=press;press=function(){oldPress();const row=$('channels');if(channel!=='Watch'){let b=btn('Watch',()=>{channel='Watch';$('findRead').value='';press()});row.prepend(b)}else subscriptions($('storiesList'));let old=$('refreshDesk').querySelector('.feedbackPanel12');old?.remove();if(channel==='Sources')feedbackSync13.panel($('refreshDesk'));tidyPress()
  // Keep film and sports facets on their own shelves, not a second set of top-level tabs.
@@ -3342,7 +3343,7 @@ for(let [n,url] of Object.entries(art16)){let v=edition[n];if(v)photos[v[4]]=[ur
 const approved16=new Set(Object.values(art16))
 const editorialImage17=/^https:\/\/(www\.bu\.edu|media\.springernature\.com|images\.criterion\.com|collectionapi\.metmuseum\.org|www\.gutenberg\.org|upload\.wikimedia\.org|i\.ytimg\.com)\//
 for(const edition of [...(publicEdition17?.archive||[]),dispatch8])for(const x of edition.items||[])if(editorialImage17.test(x.imageUrl||'')&&/^https:\/\//.test(x.url||'')){photos[x.url]=[x.imageUrl,x.imageCredit||x.source,x.url];approved16.add(x.imageUrl)}
-for(const p of publicRecipes17)if(editorialImage17.test(p.imageUrl||'')&&/^https:\/\//.test(p.recipe||'')&&Array.isArray(p.items)&&Array.isArray(p.steps)&&!plates14.some(x=>x.id===p.id||x.recipe===p.recipe)){
+for(const p of [...publicRecipes17,...table18])if((table18.includes(p)||editorialImage17.test(p.imageUrl||''))&&/^https:\/\//.test(p.recipe||'')&&Array.isArray(p.items)&&Array.isArray(p.steps)&&!plates14.some(x=>x.id===p.id||x.recipe===p.recipe)){
  plates14.push(p);approved16.add(p.imageUrl)
 }
 const event16={kind:'News',topic:'Boston',source:'Boston Transportation',tag:'Boston · City advisory updated Dec 23, 2026',title:'A parade turns a street into a room',key:'bld5',url:'https://www.boston.gov/news/traffic-advisory-first-night-boston-2027',body:'On December 31 the First Night parade assembles at Copley Square at 4 pm and leaves at 6 pm. It follows Dartmouth and Boylston before turning onto Charles Street toward Boston Common. The city closes Charles Street to traffic from 5 to 8 pm. All times are local.',q:'Try tracing the same route as a pedestrian and as a passenger. Which crossing would you avoid an hour before the parade?',note10:'City notice · photograph shows Boston Common, not the event'}
@@ -3355,7 +3356,7 @@ function library16(q){
  for(let i=0;i<Math.max(...Array.from(groups.values(),a=>a.length));i++)for(let a of groups.values())if(a[i])mix.push(a[i])
  const rows=reels.distinct(mix.filter(x=>x&&x.url&&S.reading[x.url]!=='Hidden'&&!wire11.muted(x)&&[x.title,x.body,x.tag,x.q].join(' ').toLowerCase().includes(q)))
  const host=$('storiesList');host.replaceChildren()
- if(publicEdition17&&!q){const label=document.createElement('p');label.className='meta';label.textContent='DAILY EDITION · '+dispatch8.date+' · '+dispatch8.items.length+' selected guides · prior editions below';host.append(label)}
+ if(publicEdition17&&!q){const label=document.createElement('p');label.className='meta';label.textContent='DAILY EDITION · '+dispatch8.date+' · '+dispatch8.items.length+' selected guides';host.append(label)}
  let index=0,more=btn('Show more',page)
  function page(){more.remove();let end=Math.min(index+(index===0&&publicEdition17?Math.max(14,dispatch8.items.length):14),rows.length)
  for(;index<end;index++){const x=rows[index],a=document.createElement('article');a.className='journal';fieldbook.show(x,a,press);host.append(a);tidyCard(a)}
@@ -3364,7 +3365,7 @@ function library16(q){
 }
 function filters16(){
  let row=$('channels'),all=Array.from(row.children)
- let topics=document.createElement('select');topics.setAttribute('aria-label','Filter Discover')
+ let topics=document.createElement('select');topics.setAttribute('aria-label','Filter library')
  let direct=['Daily','Watch','Saved','Sources']
  for(let el of all){let name=el.textContent;if(name==='Today')name='Daily'
  if(name==='Daily')el.textContent='All'
@@ -3392,7 +3393,7 @@ function focus16(){
  let hero=$('focus16')
  if(!hero){hero=document.createElement('article');hero.id='focus16';$('day').querySelector('.split').before(hero)}
  let p=plan?.place,loc=String(plan?.dest||plan?.name||'')
- const key=plan?.recipe!=null?foodKey(S.dishes[plan.recipe]):p?.photo||(/Mugar/i.test(loc)?'mugarfacade12':/Coolidge/i.test(loc)?'coolidge':'bld7')
+ const key=plan?.recipe!=null?foodKey(S.dishes[plan.recipe]):p?.photo||collection7.places.find(t=>t.n&&loc.includes(t.n))?.photo||(/Mugar/i.test(loc)?'mugarfacade12':/Coolidge/i.test(loc)?'coolidge':'bld7')
  const example=!!plan?.mock
  let fresh=living.list.find(x=>x.imageUrl&&x.kind!=='Watch')||living.list[0];let title=plan?plan.name.replace(/^Sample · /,''):publicEdition17&&fresh?fresh.title:'An evening on the Common'
  let when=plan?(example?'Sample schedule':date===todayKey?'On your schedule':'Selected date')+' · '+plan.start+' / '+plan.minutes+' min':publicEdition17?'Today’s optional reading · '+dispatch8.date:'Boston · December 31, 2026 · City guide'
