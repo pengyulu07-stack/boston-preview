@@ -10,5 +10,15 @@
  }
  document.getElementById('safePreview').onclick=()=>{location.hash='safe';location.reload()}
  await Promise.all([load('libraries.js'),load('globe.js'),...Object.values(parts).map(unpack)])
- await load('fieldbook.js?v=16')
+ // Public, source-only editorial data. Never load user records from this origin.
+ try{
+  const response=await fetch('./public-edition.json',{cache:'no-store',credentials:'omit'});
+  if(!response.ok)throw Error('Edition unavailable');
+  const data=await response.json();
+  const valid=d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&Array.isArray(d.items)&&d.items.every(x=>x&&typeof x.title==='string'&&typeof x.body==='string'&&typeof x.kind==='string'&&typeof x.topic==='string'&&typeof x.source==='string'&&/^https:\/\//.test(x.url));
+  if(data.schema!==1||!valid(data))throw Error('Invalid edition');
+  data.archive=(data.archive||[]).filter(valid);
+  window.BOSTON_PUBLIC_EDITION=data;
+ }catch(e){console.warn('Public edition unavailable; showing sample archive.',e.message)}
+ await load('fieldbook.js?v=17')
 })().catch(e=>{document.getElementById('startup').textContent='Preview could not load. Refresh to retry. '+e.message})

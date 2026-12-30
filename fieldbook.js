@@ -731,7 +731,7 @@ function press(){refreshUI();living.status($('refreshDesk'));$("clipForm").hidde
  if(channel==='Sources'){$('sources').replaceChildren();return wire11.render(q)}
  if(wire11.groups[channel]||['Watch','Learn'].includes(channel))$('refreshDesk').prepend(btn('Choose sources',()=>wire11.open(channel==='Watch'?'Video · engineering':channel==='Learn'?'Physics explained':channel)))
  if(['Daily','Archive','Watch','History','Learn','Sport','Food'].includes(channel)){fieldbook.extraList(q);return}
- if(!focusFeed&&['Campus','Boston','Art','Film','Books','Philosophy'].includes(channel)){
+ if(!focusFeed&&['Campus','Boston','Art','Film','Books','Philosophy','Science'].includes(channel)){
  let choices=reels.distinct(select9.readList(channel).filter(x=>[x.title,x.body,x.tag,x.q].join(' ').toLowerCase().includes(q)))
  let old=edition.filter(x=>x[0]===channel&&S.reading[x[4]]!=='Hidden'&&!choices.some(y=>y.url===x[4])&&(!q||(x.join(' ')+(collection7.notes[x[4]]||'')).toLowerCase().includes(q)))
  drawPress(old)
@@ -1789,20 +1789,23 @@ return {show,curatedShelf,story,fill,feature,ideas,watch,placesList,addFood,extr
 })()
 
 ;
-const dispatch8 = {date:'2026-12-25',checks:['Sample archive for interface testing. The edition date is illustrative. Open original sources to check availability.'],items:[
+const sampleDispatch8 = {date:'2026-12-25',checks:['Sample archive for interface testing. The edition date is illustrative. Open original sources to check availability.'],items:[
 {kind:'History',topic:'Boston',source:'Boston Public Library',key:'bld1',title:'The library as a public room',body:'Compare the long line of desks in Bates Hall with the open courtyard. How does the building let a reader find quiet while remaining in a shared public space?',url:'https://www.bpl.org/locations/central/',q:'What changes as you move from the square into the courtyard?'},
 {kind:'Art',topic:'Art',source:'Museum of Fine Arts',key:'bld2',title:'The first frame is outside the gallery',body:'Use the steps and columns as a framing exercise. Take the same view from the pavement and from the landing. Compare the fraction of sky, the apparent size of people and the point at which the entrance disappears.',url:'https://www.mfa.org/visit',q:'Can a staircase set the rhythm of a visit?'},
 {kind:'News',topic:'Boston',source:'National Park Service',key:'bld5',title:'Reading the city through Boston Common',body:'Look for evidence of changing uses of shared land. Distinguish the historical record from what paths and monuments suggest to a visitor today.',url:'https://www.nps.gov/places/boston-common.htm',q:'What evidence survives?'},
 {kind:'Learn',topic:'Electronics',lab:'adder',source:'Digital logic · sample exercise',title:'Two ways to carry a bit',body:'Switch the inputs below. With A and B both high, the first pair generates a carry even if nothing arrives from the preceding column. With only one input high, the incoming bit decides whether the column overflows. Watch the two internal signals before you compare the final binary digits.',q:'Can the sum bit change while the carry stays fixed? Find two settings.',url:'https://en.wikipedia.org/wiki/Adder_(electronics)#Full_adder'},
 {kind:'Food',topic:'Food',key:'plate141',source:'Simply Recipes',title:'Pão de queijo',body:'Look at the bubbles in the cut surface. Tapioca starch gives the dough its distinctive stretch. Compare the batter before baking with the crust after it sets. Open the two-serving adaptation to see the ingredient quantities, history and cooking steps.',url:'https://www.simplyrecipes.com/recipes/easy_brazilian_cheese_bread/'},
 {kind:'Sport',topic:'Sport',source:'BU FitRec',title:'Find a court before planning a game',body:'Check the facility schedule for open recreation, then look up FitRec on the map. A building being open does not guarantee a court is free. Check eligibility and the activity schedule before travelling.',url:'https://www.bu.edu/fitrec/'}]}
-const issues9=[],incoming10={},dotEditions12=[],subscriptionUpdates13={}
+const publicEdition17=window.BOSTON_PUBLIC_EDITION||null
+const dispatch8=publicEdition17||sampleDispatch8
+const issues9=[sampleDispatch8,...(publicEdition17?.archive||[])],incoming10={},dotEditions12=[],subscriptionUpdates13={}
+const publicRecipes17=Array.isArray(publicEdition17?.recipes)?publicEdition17.recipes:[]
 
 ;
 const living=(()=>{
 const el=(tag,cls='',msg='')=>Object.assign(document.createElement(tag),{className:cls,textContent:msg})
 const bdate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date())
-const list=dispatch8.items.map(x=>({...x,tag:x.topic+' · '+x.source+' · '+(x.published||'Selected '+dispatch8.date)}))
+const list=dispatch8.items.map(x=>({...x,key:x.key||(x.imageUrl?x.url:undefined),tag:x.topic+' · '+x.source+' · '+(x.published||'Selected '+dispatch8.date)}))
 const topics=['Campus','Boston','Physics','Film','Philosophy','Art','Food','Sport','Electronics','History','Watch']
 function topic(x){return x.topic||(/film|kurosawa|cinema/i.test(x.tag+' '+x.title)?'Film':x.tag.split(' · ')[0])}
 function star(x){
@@ -1817,7 +1820,7 @@ function picks(kind,archive){
 }
 function status(host){
  let box=el('details','editionStatus'),recent=dispatch8.date===bdate()
- box.append(el('summary','',(recent?'Boston edition':'Last edition')+' · '+dispatch8.date+'  /  Sources & interests'))
+ box.append(el('summary','',(publicEdition17?'Public daily edition':recent?'Boston edition':'Sample archive')+' · '+dispatch8.date+'  /  Sources & interests'))
  desk10.status(box);for(let line of dispatch8.checks)box.append(el('p','small',line))
  box.append(el('p','small','Dates marked “Selected” refer to the reading list. Stars prioritize related stories on the next view. Your choices stay in this browser.'))
  let nav=el('div','quick');for(let t of new Set([...topics,...(S.interests||[])]))nav.append(star({topic:t}));box.append(nav);host.append(box)
@@ -1869,7 +1872,7 @@ function packet(c){
 }
 function setup(){
 list.forEach(reels.enhance);let jump=btn("Watch",()=>{channel="Watch";$("findRead").value="";tab("news")});document.querySelector("header nav").append(jump)
-const published=typeof issues9==="undefined"?[]:issues9;S.history8=[...new Map([...(S.history8||[]).slice().reverse(),...published.flatMap(d=>d.items.map(x=>({...x,tag:x.topic+' · '+x.source+' · '+(x.published||'Selected '+d.date)}))),...list].map(x=>[x.url,x])).values()].reverse().filter((x,i)=>i<350||S.reading?.[x.url]==='Saved')
+const published=typeof issues9==="undefined"?[]:issues9;S.history8=[...new Map([...(S.history8||[]).slice().reverse(),...published.flatMap(d=>d.items.map(x=>({...x,key:x.key||(x.imageUrl?x.url:undefined),tag:x.topic+' · '+x.source+' · '+(x.published||'Selected '+d.date)}))),...list].map(x=>[x.url,x])).values()].reverse().filter((x,i)=>i<350||S.reading?.[x.url]==='Saved')
  let nav=el('div','quick');nav.id='mode8'
  for(let m in modes){let l=el('label'),i=el('input');i.type='checkbox';i.value=m;l.append(i,m);nav.append(l)}
  let ask=el('textarea');ask.id='custom8';ask.rows=2;ask.placeholder='Optional question or scope for ChatGPT'
@@ -1960,7 +1963,7 @@ function distinct(rows){
  keys.add(k);titles.add(title);return true
  }).map(enhance)
 }
-let scope='All',limit=9,lane='From your subscriptions'
+let scope='All',limit=9,lane='All videos'
 function filter(rows,host){
  const nav=document.createElement('div');nav.className='lane14'
  for(let name of ['From your subscriptions','Discover new creators','All videos']){
@@ -2109,7 +2112,7 @@ function feedback(x,bar){
  paint();bar.after(d)
 }
 function readList(k){
- let a=[...living.list,...(typeof desk10==='undefined'?[]:desk10.rows),...permanent,...(S.history8||[])].filter(x=>(typeof wire11==='undefined'||!wire11.muted(x))&&(x.kind===k||k==='Boston'&&x.kind==='News'&&x.topic==='Boston'))
+ let a=[...living.list,...(typeof desk10==='undefined'?[]:desk10.rows),...permanent,...(S.history8||[])].filter(x=>(typeof wire11==='undefined'||!wire11.muted(x))&&(x.kind===k||k==='Boston'&&x.topic==='Boston'||k==='Science'&&x.kind==='Learn'))
  if(['Campus','Boston','Sport'].includes(k))return a.sort((a,b)=>+living.list.includes(b)-+living.list.includes(a)||(b.published||'').localeCompare(a.published||'')||score(b)-score(a))
  return a.sort((a,b)=>score(b)-score(a)||+living.list.includes(b)-+living.list.includes(a))
 }
@@ -2120,14 +2123,14 @@ function change(){
 }
 function setup(){
  let pending=false,newDate=''
- async function probe(manual=false){if(manual)toast('Archive preview · daily editions require a private account');return;
+ async function probe(manual=false){
  if(pending)return
  pending=true
  b.disabled=true
  try{
- const r=await fetch('./dispatch.js',{cache:'no-store'}),s=await r.text()
- if(!r.ok||!s.startsWith('const dispatch8 = '))throw Error()
- let data=JSON.parse(s.slice('const dispatch8 = '.length).trim())
+ const r=await fetch('./public-edition.json',{cache:'no-store',credentials:'omit'}),s=await r.text()
+ if(!r.ok)throw Error()
+ let data=JSON.parse(s)
  if(data.date<=dispatch8.date)return manual&&toast('Latest available edition · '+dispatch8.date)
  newDate=data.date;b.textContent='Open new edition · '+newDate
  if(!manual)return
@@ -2946,9 +2949,9 @@ function setup(){
  uploads.push({...item,key,topic:item.category,sub14:true,channelId:id,kind:'Watch',feed10:true,tag:item.source+' · '+item.published.slice(0,10)+(v.ok?'':' · Cached'),body:'',note10:''})
  }
  for(const p of plates14){
- photos[p.id]=['pics/'+p.id+'.webp',p.credit+' · serving example',p.photo]
+ photos[p.id]=[p.imageUrl||'pics/'+p.id+'.webp',p.credit+' · serving example',p.photo]
  if(!S.dishes.some(d=>d.plate14===p.id)){
- const items=p.items.map(([n,q,u])=>[n,q,u,Math.max(1,q),'Example pack size. Check the label before adding a price.'])
+ const items=p.items.map(([n,q,u,pack])=>[n,q,u,Math.max(1,pack||q),'Example pack size. Check the label before adding a price.'])
  S.dishes.push({...recipe(p.name,items,p.steps),plate14:p.id,pic:p.id,time:p.time,tag:p.cuisine,description:p.tip})
  }
  }
@@ -3031,7 +3034,7 @@ function recipeInfo(d,host){
  let p=plate(d);if(!p)return
  host.append(el('p',p.place+' · '+p.level,'meta'),el('p',p.history),el('p','Substitution · '+p.swap))
  let links=el('div','','quick')
- links.innerHTML=ext(p.recipe,'Source recipe')+' '+ext(p.reference,'History')+' '+ext(p.photo,'Original photo')+' '+ext('https://creativecommons.org/licenses/'+p.license+'/',p.credit+' · CC '+p.license.replace('/',' ').toUpperCase()+' · resized')
+ links.innerHTML=ext(p.recipe,'Source recipe')+' '+ext(p.reference,'History')+' '+ext(p.photo,'Original photo')+' '+ext('https://creativecommons.org/licenses/'+p.license+'/',p.credit+' · CC '+p.license.replace('/',' ').toUpperCase()+(p.imageUrl?'':' · resized'))
  host.append(links,el('p','Boston adaptation · planning times and quantities are estimates. Photo shows a serving example.','small'))
  select9.feedback({url:p.recipe,title:p.name,topic:p.cuisine,kind:'Food'},links)
 }
@@ -3089,7 +3092,7 @@ const personal13=(()=>{
  // Keep film and sports facets on their own shelves, not a second set of top-level tabs.
  if(['Film','Sport'].includes(channel))explore14.facets($('storiesList'),channel)
  }
- function optionalPicks(){let host=$('discover');host.replaceChildren();let v=explore14.pick(suggestionPage);let cultural=living.list.filter(x=>['Film','Art','Philosophy','Books','History'].includes(x.kind)&&!explore14.skip(x)&&!wire11.muted(x));let c=cultural[suggestionPage%cultural.length]
+ function optionalPicks(){let host=$('discover');host.replaceChildren();let dailyVideos=living.list.filter(x=>x.kind==='Watch'&&!explore14.skip(x));let v=dailyVideos[suggestionPage%dailyVideos.length]||explore14.pick(suggestionPage);let cultural=living.list.filter(x=>['Film','Art','Philosophy','Books','History'].includes(x.kind)&&!explore14.skip(x)&&!wire11.muted(x));let c=cultural[suggestionPage%cultural.length]
   function card(title,label,why,action,html=''){let b=btn('',action);b.innerHTML=html;b.append(el('span',label,'meta'),el('strong',title),el('p',why,'synopsis'));host.append(b)}
   if(v)card(v.title,'Watch · optional',v.body?.slice(0,180)+'…',()=>{reels.reset14();channel='Watch';$('findRead').value=v.title;tab('news')},photo(v.key,v.title));
  let p=explore14.today(suggestionPage);if(p)card(p.name,p.place+' · '+p.time+' min',p.tip,()=>explore14.open(p),photo(p.id,p.name))
@@ -3228,7 +3231,7 @@ function shelf15(){
  if(!host.children.length)host.textContent=''
  frag.append(a)
  }
- if(channel==='Learn')host.append(frag);else host.prepend(frag)
+ if(channel==='Learn'||publicEdition17)host.append(frag);else host.prepend(frag)
 }
 function views15(bounds){
  const side=$('atlas').querySelector('aside')
@@ -3304,7 +3307,7 @@ function product16(i,count){
 }
 const video16={'Penne arrabbiata':['1uH7Fms28AM','Penne all’arrabbiata · Vincenzo’s Plate'],'Fettuccine Alfredo':['Sk9HCxfIREo','Alfredo alla Scrofa · Rome'],'Pão de queijo':['77jjn6JPGRM','Brazilian cheese bread · blender method'],'Hummus bi tahini':['WQlMXudBGT4','Hummus · Inspired Taste'],'Lemon tahini hummus':['WQlMXudBGT4','Hummus · Inspired Taste'],'Onigiri with salted plum':['hjfPFK4bCog','Japanese rice balls · shaping'],'Pa amb tomàquet':['nFoQ5K-7_24','Catalan tomato bread'],'Arepas de queso':['LRAZfDiet9Y','Colombian cheese arepas'],'Nigerian-style jollof rice':['Fi7Ezhfob_U','Nigerian party jollof rice']}
 function film16(d){
- $('film16')?.remove();let v=video16[d.name],box=document.createElement('div');box.id='film16'
+ $('film16')?.remove();let p=explore14.plate(d),v=video16[d.name]||(p?.video&&/^[\w-]{11}$/.test(p.video)?[p.video,p.videoTitle||p.name]:null),box=document.createElement('div');box.id='film16'
  if(v){let link='https://www.youtube.com/watch?v='+v[0]
  let cover=btn('',()=>{let frame=document.createElement('iframe');frame.title=v[1];frame.src='https://www.youtube-nocookie.com/embed/'+v[0]+'?autoplay=1';frame.allow='autoplay; fullscreen; picture-in-picture';frame.referrerPolicy='strict-origin-when-cross-origin';cover.replaceWith(frame)})
  cover.className='screen15';cover.setAttribute('aria-label','Play '+v[1]);cover.innerHTML='<img loading="lazy" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg"><span>▶</span>'
@@ -3317,16 +3320,22 @@ const shoplinks16={"0": "https://www.starmarket.com/shop/pd/kraft-grated-parmesa
 const art16={"0": "https://www.bu.edu/files/2026/12/nemo2.jpg", "6": "https://www.bu.edu/files/2026/11/social-fall-23-1580-STOCK-123.jpg", "1": "https://www.bu.edu/files/2026/12/common-lights-social.jpg", "5": "https://www.bu.edu/files/2026/12/invention-social.jpg", "2": "https://www.bu.edu/files/2026/12/compsocial.jpg", "4": "https://www.bu.edu/files/2024/12/quincy-market-tree-social.jpg", "3": "https://www.bu.edu/files/2026/04/social-24-1159-CAMPUSSTOCK-015.jpg", "8": "https://www.bu.edu/files/2026/12/DHS_social.jpg", "16": "https://www.bu.edu/files/2026/12/fest-social.jpg", "10": "https://www.bu.edu/files/2026/12/Biennale-social.jpg", "14": "https://www.bu.edu/files/2026/10/votecov_social.jpg", "7": "https://www.bu.edu/files/2026/09/22-1623-AERIAL-1091-soc.jpg", "9": "https://www.bu.edu/files/2026/12/dune-social.jpg", "11": "https://www.bu.edu/files/2026/12/carol1social.jpg", "21": "https://www.bu.edu/files/2026/09/crop-26-1458-CHAT-022.jpg", "18": "https://www.bu.edu/files/2026/10/social-BU-TEAM-UP-GROUP-PHOTO-1.jpg", "13": "https://www.bu.edu/files/2026/12/election_social.jpg", "22": "https://www.bu.edu/files/2026/09/crop-IMG_4733.jpg", "17": "https://www.bu.edu/files/2026/12/flu-social.jpg", "15": "https://www.bu.edu/files/2025/12/Science-Engineering-Library-feat.jpg", "12": "https://www.bu.edu/files/2026/11/social-bob-brown-1758-ALUMWE6-068.jpg", "19": "https://www.bu.edu/files/2025/07/25-1350-MIND-006-social.jpg", "25": "https://www.bu.edu/files/2026/12/mens-bb-social.jpg", "23": "https://www.bu.edu/files/2026/09/social-IMG_2018.jpg", "20": "https://www.bu.edu/files/2026/12/paws-social.jpg", "27": "https://www.bu.edu/files/2026/12/read14-social.jpg", "29": "https://www.bu.edu/files/2026/10/crop-26-1392-FROMETA-003.jpg", "26": "https://www.bu.edu/files/2026/12/womsoccer_social.jpg", "31": "https://www.bu.edu/research/files/2026/12/pexels-norma-mortenson-8457715-1200x630.jpg", "30": "https://www.bu.edu/files/2026/09/gilliam-leaders-07-yvette-cozier-16x9-1-soc.jpg", "32": "https://www.bu.edu/research/files/2026/12/pexels-cottonbro-5858855-1200x630.jpg", "28": "https://www.bu.edu/files/2026/12/crop-feat-5-Q-with-adnan-scott-michele.jpg", "34": "https://www.bu.edu/research/files/2026/12/pexels-shvets-production-8413209-1200x630.jpg", "35": "https://www.bu.edu/research/files/2026/07/iStock-1884425904_crop-1200x630.jpg", "24": "https://www.bu.edu/files/2026/12/rugby-social.jpg", "33": "https://www.bu.edu/research/files/2026/01/pexels-pavel-danilyuk-8382325-1200x630.jpg", "37": "https://www.bu.edu/research/files/2026/12/sasun-bughdaryan-376sJqPrWcQ-unsplash-1200x630.jpg", "38": "https://www.bu.edu/research/files/2026/12/pexels-danilo-henrique-417944895-15254712-1200x630.jpg", "43": "https://media.wbur.org/wp/2026/09/Apple_iPhone_26261496956672-1000x666.jpg", "42": "https://media.wbur.org/wp/2026/11/AP25015806534277-2048x1365.jpg", "39": "https://media.wbur.org/wp/2026/12/Still-1-_-Kate-OFlynn-Marion-Bailey-and-Alice-Bailey-Johnson-in-TENDER-LOVING-CARE-courtesy-Joseph-Lynn-_-\u00a9\ufe0f-Thin-Man-Films-Ltd-and-Bleecker-Street--2048x1367.jpg", "41": "https://media.wbur.org/wp/2026/12/John-Andrew-Morrison-and-Alaska-Thunderfuck-in-OH-MARY-First-National-Tour_photo-by-Evan-Zimmerman-for-MurphyMade-2048x1366.jpg", "45": "https://media.wbur.org/wp/2026/12/Large-EORDI-2020-01-13-YEARUP-BTS-70-1-1000x667.jpg", "46": "https://media.wbur.org/wp/2026/12/ICE_Shooting_Maine_Officer_26357538374558-1000x666.jpg", "49": "https://media.wbur.org/wp/2026/12/ella-bruccoleri-mary_6b2bea41601a0-1-2048x1366.jpg", "47": "https://media.wbur.org/wp/2026/12/GettyImages-2225551565-2048x1418.jpg", "44": "https://media.wbur.org/wp/2026/12/G20_Summit_Trump_26349831766153-1000x666.jpg", "48": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "40": "https://media.wbur.org/wp/2026/12/26-12_Festivus-3-2048x1365.jpg", "57": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "52": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "51": "https://media.wbur.org/wp/2026/12/kevin-woblick-439WmdedHVA-unsplash-2048x1365.jpg", "54": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "55": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "53": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "50": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "58": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "56": "https://media.wbur.org/wp/2016/06/HereandNow-3000b-1000x1000.jpg", "104": "https://www.sciencedaily.com/images/1920/tau-tangles-amyloid-beta-neuron-cells-in-brain-alzheimers-dementia.webp", "102": "https://www.sciencedaily.com/images/1920/guinea-baboons.webp", "99": "https://www.sciencedaily.com/images/1920/ai-cyborg-robot-whispering-secret-to-man.webp", "100": "https://www.sciencedaily.com/images/1920/apollo-17-harrison-schmitt-on-moon.webp", "103": "https://www.sciencedaily.com/images/1920/mediterranean-tsunami.webp", "101": "https://www.sciencedaily.com/images/1920/catfish-with-melanoma-cancer.webp", "109": "https://www.sciencedaily.com/images/1920/camp-century-ice-drilling.webp", "105": "https://www.sciencedaily.com/images/1920/woman-anti-aging-beauty-treatment-face-close-up.webp", "106": "https://www.sciencedaily.com/images/1920/worker-bees-feeding.webp", "110": "https://www.sciencedaily.com/images/1920/strong-flexible-transparent-wood.webp", "107": "https://www.sciencedaily.com/images/1920/ozone-hole-2026.webp", "116": "https://www.sciencedaily.com/images/1920/surreal-origin-of-life-on-earth.webp", "108": "https://www.sciencedaily.com/images/1920/lrd-and-globular-cluster.webp", "112": "https://www.sciencedaily.com/images/1920/bacteria-powered-computer-processor.webp", "117": "https://www.sciencedaily.com/images/1920/honey-bee-close-up.webp", "114": "https://www.sciencedaily.com/images/1920/organic-glow-in-the-dark-materials.webp", "111": "https://www.sciencedaily.com/images/1920/anatomy-vagus-nerve-digestive-system.webp", "113": "https://www.sciencedaily.com/images/1920/disintegrating-dna.webp", "115": "https://www.sciencedaily.com/images/1920/flame-based-mass-spectrometry.webp", "118": "https://www.sciencedaily.com/images/1920/priapulid-worm-priapulus-caudatus.webp", "122": "https://www.filmcomment.com/wp-content/uploads/post//1_Life-of-Jorge-Luis-Borges-768x432.jpg", "120": "https://www.filmcomment.com/wp-content/uploads/post//Best-Films-Countdown_FEATURE-768x512.jpg", "119": "https://www.filmcomment.com/wp-content/uploads/post//Gabriel-Over-the-White-House_FEATURE-768x432.jpg", "127": "https://www.filmcomment.com/wp-content/uploads/post//News-from-Home_FEATURE-768x561.jpg", "126": "https://www.filmcomment.com/wp-content/uploads/post/The-Debut_FEATURE-768x415.jpg", "121": "https://www.filmcomment.com/wp-content/uploads/post//Dreamed-Adventure-1_FEATURE-768x432.jpg", "123": "https://www.filmcomment.com/wp-content/uploads/articles//5_Once-Upon-a-Time-in-Harlem_WEB-768x432.jpg", "124": "https://www.filmcomment.com/wp-content/uploads/post/best-films-of-2026/Best-Films-of-2026_FEATURE-768x640.jpg", "130": "https://www.filmcomment.com/wp-content/uploads/post/Artificial_FEATURE-768x512.jpg", "125": "https://www.filmcomment.com/wp-content/uploads/post/Clarissa_FEATURE-1-768x415.jpg", "132": "https://www.filmcomment.com/wp-content/uploads/post//Adachi_FEATURE-768x427.jpg", "133": "https://www.filmcomment.com/wp-content/uploads/post//The-Wayfinders_FEATURE-2-768x432.jpg", "129": "https://www.filmcomment.com/wp-content/uploads/post//You-Can-See-Everything_FEATURE-768x432.jpg", "128": "https://www.filmcomment.com/wp-content/uploads/post//Once-upon-a-time-in-Harlem_FEATURE-768x513.jpg", "131": "https://www.filmcomment.com/wp-content/uploads/post//Nitrate-Kisses_FEATURE-768x581.jpg", "138": "https://www.filmcomment.com/wp-content/uploads/post/Ink_FEATURE-768x512.jpg", "134": "https://www.filmcomment.com/wp-content/uploads/post//Naza_FEATURE-768x394.jpg", "137": "https://www.filmcomment.com/wp-content/uploads/post/Oasis_FEATURE-768x512.jpg", "136": "https://www.filmcomment.com/wp-content/uploads/post/Bunker_FEATURE-768x432.jpg", "135": "https://www.filmcomment.com/wp-content/uploads/post/Queer-Edward_FEATURE-768x614.jpg", "141": "https://s26162.pcdn.co/wp-content/uploads/2026/12/Screenshot-2026-12-21-at-1.39.07-PM.png", "139": "https://s26162.pcdn.co/wp-content/uploads/2026/12/austenemma.jpg", "145": "https://s26162.pcdn.co/wp-content/uploads/2026/12/beatrixpotter1.jpg", "146": "https://s26162.pcdn.co/wp-content/uploads/2026/12/popular-lit-hub.jpg", "140": "https://s26162.pcdn.co/wp-content/uploads/2026/12/staff-favorite-stories-2026-copy.jpg", "143": "https://s26162.pcdn.co/wp-content/uploads/2026/12/lowdown.jpg", "144": "https://s26162.pcdn.co/wp-content/uploads/2026/12/kierkegaard-cooley-nhl.jpg", "142": "https://s26162.pcdn.co/wp-content/uploads/2026/12/nathaniel-hawthorne.png", "149": "https://dailynous.com/wp-content/uploads/2022/01/miniheap-7-darkmode-compatible-1024x622.png", "157": "https://dailynous.com/wp-content/uploads/2022/01/miniheap-7-darkmode-compatible-1024x622.png", "150": "https://dailynous.com/wp-content/uploads/2026/12/Sidgwick-Henry-smiling.jpg", "151": "https://dailynous.com/wp-content/uploads/2026/12/Fortescue-Brickdale-Eleanor-Gather-Ye-Rosebuds-Mirror-Book-2.jpg", "153": "https://dailynous.com/wp-content/uploads/2026/12/graham-staffel.png", "147": "https://s26162.pcdn.co/wp-content/uploads/2026/12/bridge.png", "148": "https://s26162.pcdn.co/wp-content/uploads/2026/12/restaurant-dish-meal-food-produce-breakfast-83837-pxhere.com-1.jpg", "152": "https://dailynous.com/wp-content/uploads/2026/12/plantinga-alvin.jpg", "156": "https://dailynous.com/wp-content/uploads/2026/09/weekly-update-logo-2023.png", "158": "https://dailynous.com/wp-content/uploads/2026/01/blueprint-keyboard.jpg", "154": "https://dailynous.com/wp-content/uploads/2026/12/pangram-100-human.png", "155": "https://dailynous.com/wp-content/uploads/2026/12/stanley-AI-analytic-philosophers.png"}
 for(let [n,url] of Object.entries(art16)){let v=edition[n];if(v)photos[v[4]]=[url,v[1]+' · publisher image',v[4]]}
 const approved16=new Set(Object.values(art16))
+const editorialImage17=/^https:\/\/(www\.bu\.edu|media\.springernature\.com|images\.criterion\.com|collectionapi\.metmuseum\.org|www\.gutenberg\.org|upload\.wikimedia\.org|i\.ytimg\.com)\//
+for(const edition of [...(publicEdition17?.archive||[]),dispatch8])for(const x of edition.items||[])if(editorialImage17.test(x.imageUrl||'')&&/^https:\/\//.test(x.url||'')){photos[x.url]=[x.imageUrl,x.imageCredit||x.source,x.url];approved16.add(x.imageUrl)}
+for(const p of publicRecipes17)if(editorialImage17.test(p.imageUrl||'')&&/^https:\/\//.test(p.recipe||'')&&Array.isArray(p.items)&&Array.isArray(p.steps)&&!plates14.some(x=>x.id===p.id||x.recipe===p.recipe)){
+ plates14.push(p);approved16.add(p.imageUrl)
+}
 const event16={kind:'News',topic:'Boston',source:'Boston Transportation',tag:'Boston · City advisory updated Dec 23, 2026',title:'A parade turns a street into a room',key:'bld5',url:'https://www.boston.gov/news/traffic-advisory-first-night-boston-2027',body:'On December 31 the First Night parade assembles at Copley Square at 4 pm and leaves at 6 pm. It follows Dartmouth and Boylston before turning onto Charles Street toward Boston Common. The city closes Charles Street to traffic from 5 to 8 pm. All times are local.',q:'Try tracing the same route as a pedestrian and as a passenger. Which crossing would you avoid an hour before the parade?',note10:'City notice · photograph shows Boston Common, not the event'}
 function library16(q){
  const archive=edition.map(v=>({...fieldbook.story(v),topic:v[0],source:v[1],note10:'Archive guide · '+v[1]}))
  const catalogue=[...living.list,...select9.permanent,...explore14.additions,...reels.data,...desk10.rows,...(S.history8||[]),...archive]
- let mix=[event16,archive[39],reels.data.find(x=>x.code==='oz49vQwSoTE'),archive[80],archive[0],select9.permanent[0],...living.list.filter(x=>['Food','Learn'].includes(x.kind)),archive[144],...explore14.additions.slice(0,1)]
+ let mix=[...living.list,event16,archive[39],reels.data.find(x=>x.code==='oz49vQwSoTE'),archive[80],archive[0],select9.permanent[0],...living.list.filter(x=>['Food','Learn'].includes(x.kind)),archive[144],...explore14.additions.slice(0,1)]
  const groups=new Map()
  for(let x of catalogue){let k=x.kind==='News'?x.topic:x.kind;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
  for(let i=0;i<Math.max(...Array.from(groups.values(),a=>a.length));i++)for(let a of groups.values())if(a[i])mix.push(a[i])
  const rows=reels.distinct(mix.filter(x=>x&&x.url&&S.reading[x.url]!=='Hidden'&&!wire11.muted(x)&&[x.title,x.body,x.tag,x.q].join(' ').toLowerCase().includes(q)))
  const host=$('storiesList');host.replaceChildren()
+ if(publicEdition17&&!q){const label=document.createElement('p');label.className='meta';label.textContent='DAILY EDITION · '+dispatch8.date+' · '+dispatch8.items.length+' selected guides · prior editions below';host.append(label)}
  let index=0,more=btn('Show more',page)
  function page(){more.remove();let end=Math.min(index+14,rows.length)
  for(;index<end;index++){const x=rows[index],a=document.createElement('article');a.className='journal';fieldbook.show(x,a,press);host.append(a);tidyCard(a)}
@@ -3365,10 +3374,10 @@ function focus16(){
  let p=plan?.place,loc=String(plan?.dest||plan?.name||'')
  const key=plan?.recipe!=null?foodKey(S.dishes[plan.recipe]):p?.photo||(/Mugar/i.test(loc)?'mugarfacade12':/Coolidge/i.test(loc)?'coolidge':'bld7')
  const example=!!plan?.mock
- let title=plan?plan.name.replace(/^Sample · /,''):'An evening on the Common'
- let when=plan?(example?'Sample schedule':date===todayKey?'On your schedule':'Selected date')+' · '+plan.start+' / '+plan.minutes+' min':'Boston · December 31, 2026 · City guide'
- hero.innerHTML=(photo(plan?key:'bld5',title)||photo('bld7','BU campus'))+'<div><small>'+esc(when)+'</small><h2>'+esc(title)+'</h2><p></p><div class="quick"></div></div>'
- hero.querySelector('p').textContent=plan?(plan.dest||''):'The parade leaves Copley at 6 pm. See which streets close before the first marchers arrive.'
+ let fresh=living.list.find(x=>x.imageUrl&&x.kind!=='Watch')||living.list[0];let title=plan?plan.name.replace(/^Sample · /,''):publicEdition17&&fresh?fresh.title:'An evening on the Common'
+ let when=plan?(example?'Sample schedule':date===todayKey?'On your schedule':'Selected date')+' · '+plan.start+' / '+plan.minutes+' min':publicEdition17?'Today’s optional reading · '+dispatch8.date:'Boston · December 31, 2026 · City guide'
+ hero.innerHTML=(photo(plan?key:publicEdition17?fresh?.key:'bld5',title)||photo('bld7','BU campus'))+'<div><small>'+esc(when)+'</small><h2>'+esc(title)+'</h2><p></p><div class="quick"></div></div>'
+ hero.querySelector('p').textContent=plan?(plan.dest||''):publicEdition17&&fresh?'No upcoming scheduled item. Optional editorial guide: '+fresh.body.slice(0,170)+'…':'The parade leaves Copley at 6 pm. See which streets close before the first marchers arrive.'
  if(plan&&key==='bld7'){
  const cap=document.createElement('span');cap.className='credit16';cap.textContent='Campus view · BU Center for Computing & Data Sciences · 4300streetcar / CC BY 4.0';hero.append(cap)
  hero.querySelector('img')?.setAttribute('alt','BU Center for Computing & Data Sciences')

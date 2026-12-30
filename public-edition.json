@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "date": "2026-12-30",
+  "items": [
+    {
+      "kind": "News",
+      "topic": "International relations",
+      "title": "A prisoner exchange without a peace settlement",
+      "source": "Reuters / RBC-Ukraine",
+      "body": "Russia and Ukraine are preparing to exchange 700 prisoners each on December 30–31, according to officials quoted on December 29. The exchange is a tangible but limited achievement while the parties remain far apart on territory and a lasting peace agreement. The distinction matters: negotiations may succeed on specific humanitarian issues even when the core conflict remains unresolved. The transfers had not been verified as completed at the time of this edition.",
+      "q": "What would count as evidence that limited cooperation has become a durable peace process?",
+      "url": "https://www.reuters.com/world/europe/russia-ukraine-exchange-1400-prisoners-war-december-30-31-2026-12-29/",
+      "published": "2026-12-29",
+      "primary11": "https://newsukraine.rbc.ua/news/ukraine-russia-to-swap-1-400-pows-ceasefire-1798556858.html",
+      "note10": "Reported plans, not completed exchange; two independent-source reports."
+    },
+    {
+      "kind": "News",
+      "topic": "China / Economics",
+      "title": "China shifts its 2027 trade-in subsidies toward targeted needs",
+      "source": "National Development and Reform Commission",
+      "body": "The policy released December 29 continues equipment renewal and consumer support, including household cleaning robots, kitchen gas-safety improvements, water saving and accessibility renovations. The government's reported 6.1 trillion yuan in supported sales since the programme began does not establish the amount of additional consumption caused by subsidies. Purchases may be brought forward or subsidised even if they would have happened anyway. Examine the implementation rules rather than assuming every purchase qualifies.",
+      "q": "What comparison group would help estimate genuinely incremental spending?",
+      "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261229_1410918_ext.html",
+      "published": "2026-12-29",
+      "primary11": "https://www.ndrc.gov.cn/xxgk/jd/zctj/202612/t20261229_1410921.html",
+      "note10": "Official full notice dated Dec 28, publicly released Dec 29; linked graphic is the official explainer; figures from the policy Q&A."
+    },
+    {
+      "kind": "News",
+      "topic": "Technology / Space",
+      "title": "66 of China's 99 space launches were commercial",
+      "source": "China National Space Administration",
+      "body": "The agency's December 29 review reports 99 launches in 2026, of which 66 were commercial and 11 were sea launches. It also describes shared test facilities and progress in recovering reusable launch vehicles. This is evidence of growing launch activity, not proof of profitable operations or low launch cost. To assess commercial maturation, look beyond the tally to the mass delivered, reliability, repeat use and operational economics.",
+      "q": "How would you distinguish increased launch frequency from lower cost per kilogram to orbit?",
+      "url": "https://www.cnsa.gov.cn/n6758823/n6758838/c10830860/content.html",
+      "published": "2026-12-29",
+      "note10": "Official annual figures and stated plans; 2027 expectations are forecasts."
+    },
+    {
+      "kind": "Campus",
+      "topic": "BU / Engineering",
+      "title": "Can ceramics store renewable electricity as heat?",
+      "source": "BU The Brink",
+      "body": "Boston University mechanical engineer Sean Lubner is investigating conductive ceramic composites as a thermal energy-storage medium. The December 14 research retrospective profiles the laboratory rather than announcing a completed commercial system. An electrically conducting ceramic could be heated when electricity is abundant and retain thermal energy for later use; useful recovery efficiency depends on the system's losses and whether heat or electricity is needed at the end. This is a concrete way to connect materials science, thermodynamics and campus research. It is an archival campus research lead, not an immediate campus event.",
+      "q": "If the final use needs electricity rather than heat, what additional energy conversion and loss must be counted?",
+      "url": "https://www.bu.edu/articles/2026/best-brink-2026-ideas-inventions-bu/",
+      "published": "2026-12-14",
+      "imageUrl": "https://www.bu.edu/files/2026/10/crop-23-1102-ENGFAC5-001-crop-1.jpg",
+      "imageCredit": "Dana J. Quigley / BU The Brink; source portrait, use only if permitted; otherwise link source.",
+      "note10": "BU retrospective with source portrait visually verified; not a new technical paper."
+    },
+    {
+      "kind": "Sport",
+      "topic": "Basketball / BU",
+      "title": "Boston University begins Patriot League basketball play",
+      "source": "BU Athletics",
+      "body": "The men's basketball team is scheduled to play away at Loyola Maryland on December 30 at 2 p.m. Eastern time. The official team page also highlights its rebounding advantage in recent nonconference play. When watching highlights, instead of focusing only on the scorer, count the players who establish position before the shot hits the rim and notice whether rebounds result from location or reaction.",
+      "q": "On a missed shot, which defender creates the rebounding opportunity before the ball reaches the rim?",
+      "url": "https://goterriers.com/sports/mens-basketball",
+      "primary11": "https://goterriers.com/news/2026/8/27/mens-basketball-mens-basketball-reveals-2026-27-slate",
+      "note10": "Official schedule checked; date local to Boston; no claim the game has happened or that live viewing is free."
+    },
+    {
+      "kind": "Learn",
+      "topic": "Physics",
+      "title": "A tiny mirror near the quantum limit",
+      "source": "Nature Physics / MIT",
+      "body": "The researchers used continuous optical measurements and filtering on a 50-nanogram gallium arsenide cantilever cooled to roughly 50 K. In Figure 3(c), an elongated conditional-state ellipse approaches the grey zero-point region in one quadrature while spreading in its conjugate variable. The published abstract reports a minimum uncertainty 1.07 ± 0.04 times the zero-point benchmark: close, but the authors explicitly state that they did not reach quantum squeezing. This is a useful distinction between preparing less uncertain motion and actually exceeding a quantum benchmark. Figure 3 is the original experimental result, not the press-release conceptual artwork.",
+      "q": "If one quadrature's uncertainty shrinks, what happens to the conjugate quadrature, and why does 1.07 not establish quantum squeezing?",
+      "url": "https://www.nature.com/articles/s41567-026-03537-4",
+      "published": "2026-12-07",
+      "primary11": "https://news.mit.edu/2026/physicists-squeeze-largest-object-yet-quantum-state-1207",
+      "imageUrl": "https://media.springernature.com/m312/springer-static/image/art%3A10.1038%2Fs41567-026-03537-4/MediaObjects/41567_2026_3537_Fig3_HTML.png",
+      "imageCredit": "Lane et al., Nature Physics (2026), Fig. 3; exact figure inspected; link rather than rehost unless rights allow.",
+      "note10": "Publisher abstract and displayed figure/figure titles read; subscription full text not read. Data DOI 10.7910/DVN/9FGAQF; not analysed."
+    },
+    {
+      "kind": "Learn",
+      "topic": "AI / Computer-use agents",
+      "title": "An agent can finish part of a task without actually solving it",
+      "source": "MacAgentBench preprint",
+      "body": "MacAgentBench presents 676 tasks spanning 25 macOS applications, with nearly 60 percent involving both graphical and command-line operations. Its authors report a best first-attempt pass rate of 73.7 percent among the configurations tested. Rather than judge only final success, they score intermediate checkpoints; two systems with similar success rates can therefore differ in which steps they complete. A useful design lesson is to verify a change at several boundaries: task admitted, state persisted, route accessible, result correct. A score on a benchmark is not a guarantee that any particular assistant can perform an arbitrary task.",
+      "q": "What four independent checks would tell you whether a website agent's development task truly completed?",
+      "url": "https://arxiv.org/abs/2606.22557",
+      "primary11": "https://github.com/JetAstra/MacAgentBench",
+      "note10": "June 2026 preprint; abstract directly checked, code and full text not reviewed; archival research."
+    },
+    {
+      "kind": "Watch",
+      "topic": "Technology / Storage",
+      "title": "How an SSD stores one image",
+      "source": "Branch Education",
+      "body": "Begin with one memory cell, not a specification sheet. The creator's chapter list places a single memory cell at 5:19 and vertical strings and pages at 7:59. Watch how an electrical state becomes stored information, then connect that small unit to the enormous number of cells inside a flash chip. A useful contrast with RAM is that flash preserves its stored state when external power is disconnected.\n\nConsider a large software download. The internet connection supplies bytes, the processor may decompress them, and the SSD must persist them. These stages do not necessarily run at the same rate. The video explains flash structure rather than measuring any particular download or computer's bottleneck. After watching the cell and array chapters, explain why higher download speed alone does not ensure a shorter installation.",
+      "q": "What changes in a flash memory cell when it stores information, and why is an SSD write rate distinct from network throughput?",
+      "url": "https://www.youtube.com/watch?v=5Mh3o886qpg",
+      "published": "2020-05-08",
+      "at10": 319,
+      "note10": "Verified creator, original metadata and chapter list; playback and thumbnail image retrieval not verified. Use platform cover where available, not a fabricated image. Archive video.",
+      "editor14": true,
+      "imageUrl": "https://i.ytimg.com/vi/5Mh3o886qpg/hqdefault.jpg",
+      "imageCredit": "YouTube creator thumbnail; availability depends on YouTube."
+    },
+    {
+      "kind": "Watch",
+      "topic": "Technology / Everyday physics",
+      "title": "Heat pumps: moving heat instead of making it",
+      "source": "Technology Connections",
+      "body": "This creator explains ordinary household engineering rather than simply listing product features. Consider the seemingly paradoxical question of how an air-source machine can warm a home by taking energy from air that already feels cold. Compare the process with a refrigerator: electrical work drives a cycle that moves thermal energy between places.\n\nThe important quantity is the heat delivered to a room compared with the electrical work supplied. When that ratio exceeds one, energy has not been created; the additional heat has been transferred from the surrounding environment. Efficiency depends on conditions, particularly the temperature difference that must be overcome. The lesson connects thermodynamics to everyday heating. Do not treat an older video as a current product buying guide or performance estimate.",
+      "q": "If a heat pump consumes 1 kWh of electricity while moving 2 kWh of heat from outdoors, how much heat enters the room?",
+      "url": "https://www.youtube.com/watch?v=7J52mDjZzto",
+      "published": "2021-02-28",
+      "note10": "Verified public creator/video metadata. Video not played, thumbnail not retrieved.",
+      "editor14": true,
+      "imageUrl": "https://i.ytimg.com/vi/7J52mDjZzto/hqdefault.jpg",
+      "imageCredit": "YouTube creator thumbnail; availability depends on YouTube."
+    },
+    {
+      "kind": "Film",
+      "topic": "Ozu / Cinematography",
+      "title": "The Ozu shot: a low, still camera",
+      "source": "Criterion / Tokyo-ga",
+      "body": "Look at the still from Criterion's article: the camera sits near the height of the seated figures, while a man's back anchors the foreground and another person is visible across the table. The image's depth and arrangement come before any movement. In Wim Wenders' documentary Tokyo-ga, cinematographer Yuharu Atsuta discusses Ozu's characteristic camera height and 50 mm lens. This is especially valuable because it links a visual choice to the filmmaker's working process.\n\nA fixed camera can make slight changes of posture, gaze and distance more conspicuous. Try comparing a dialogue shot framed from standing height against one at seated-eye level, keeping the actors in the same positions. The lower angle is not a universal symbol of intimacy; the effect depends on the composition and its relationship to surrounding shots.",
+      "q": "How does changing camera height change spatial power and attention without changing the actors' blocking?",
+      "url": "https://www.criterion.com/current/posts/2257-the-ozu-shot-tokyo-ga-and-late-spring",
+      "published": "2012-04-17",
+      "imageUrl": "https://images.criterion.com/images/4892-e0a98c970d0494290e2c8c47ce574d92/Ozu_Current_medium.jpg",
+      "imageCredit": "Criterion Current, exact article still viewed; link/preview only where rights allow.",
+      "note10": "Article and attached still verified; documentary clip not played. Archival formal analysis."
+    },
+    {
+      "kind": "Philosophy",
+      "topic": "Epistemology",
+      "title": "A correct answer that is not knowledge",
+      "source": "Stanford Encyclopedia of Philosophy",
+      "body": "Suppose a wall clock stopped yesterday at 8:15. You look at it today at exactly 8:15, believe the indicated time, and normally have good reason to trust it. Your belief is correct, but only by coincidence. The example challenges the account of knowledge as justified true belief. The problem is not that the conclusion is false; the relationship between your evidence and the truth is defective.\n\nRussell's stopped-clock example and later Gettier counterexamples motivate questions about reliability, epistemic luck and the difference between being able to repeat a conclusion and understanding its warrant. A plausible alternative is to require that beliefs track truth in nearby circumstances. But one must then decide which alternative circumstances matter. Try comparing a functioning clock and the broken clock one minute later.",
+      "q": "Why is a correct conclusion not always evidence of a reliable method, and what would rule out the stopped-clock case?",
+      "url": "https://plato.stanford.edu/entries/knowledge-analysis/index.html",
+      "note10": "Read the SEP sections on justified true belief and counterexamples; original analysis, not a claim that the problem is resolved."
+    },
+    {
+      "kind": "Art",
+      "topic": "Japanese printmaking",
+      "title": "Hokusai makes a mountain smaller than a wave",
+      "source": "Metropolitan Museum of Art",
+      "body": "The Met's impression of The Great Wave, made around 1830–32, shows a massive foreground wave, small boats and the distant triangle of Mount Fuji. Look closely at the wave's curling foam and then at the smaller white conical form behind the boats. The shapes echo one another even though their real-world scales are drastically different. Perspective turns a famous mountain into a visual counterweight to nearby water.\n\nThe contrast is more than a dramatic subject. The dark blue sweeps pull attention into the curved foreground while the largely open upper-right sky allows the crest to dominate. If the print were composed with Fuji occupying half the frame, it would convey a different relation between permanence and motion. Ask what changes when the enduring object becomes the visually subordinate one.",
+      "q": "Which shapes make Fuji simultaneously small in the picture and important to the composition?",
+      "url": "https://www.metmuseum.org/art/collection/search/56353",
+      "primary11": "https://www.metmuseum.org/essays/hokusai-great-wave",
+      "imageUrl": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/56353/140298/main-image",
+      "imageCredit": "Katsushika Hokusai, ca. 1830–32, The Met Open Access, public domain; actual impression inspected.",
+      "note10": "Exact collection artwork visually checked; artwork date is approximate, not today's publication."
+    },
+    {
+      "kind": "Books",
+      "topic": "Tolstoy / Fiction",
+      "title": "The Death of Ivan Ilyitch: why start with the death?",
+      "source": "Project Gutenberg, Constance Garnett translation",
+      "body": "The first chapter starts not with Ivan's life but with the announcement of his death in a room of legal officials. His colleagues immediately calculate which promotions might follow, then outwardly express sympathy. Peter's later discomfort in front of the coffin gives way to familiar social obligations and plans for a card game. The contrast between public conduct and private thought exposes the way ordinary life can evade mortality.\n\nStarting at the endpoint allows the reader to judge the life in retrospect, before meeting Ivan as a living character. Tolstoy's choice is also a lesson in narrative order: chronology is sacrificed so that the reader approaches the following chapters with a different question. Read the opening of Chapter I and mark two moments when other people's reactions reveal their own concerns rather than Ivan's experience.",
+      "q": "What does the opening scene make you notice that a straightforward birth-to-death biography would not?",
+      "url": "https://www.gutenberg.org/cache/epub/79990/pg79990-images.html",
+      "published": "2026-11-13",
+      "imageUrl": "https://www.gutenberg.org/cache/epub/79990/images/i_title.jpg",
+      "imageCredit": "1915 John Lane Company title page, Project Gutenberg, public domain in US; viewed.",
+      "note10": "Original text from Chapter I directly read; this publication date is the ebook release, not the original novella."
+    },
+    {
+      "kind": "History",
+      "topic": "Boston / Historical geography",
+      "title": "Boston before the modern shoreline",
+      "source": "Library of Congress Geography and Map Division",
+      "body": "A February 1775 chart of Boston's town and harbour records islands, forts and entrances into the harbour. It provides a different way to approach urban history: compare where water constrained access with the contemporary street network. Rather than memorise a collection of old buildings, investigate how a city's physical geography influences the organisation of trade and settlement. This historical chart is evidence of what the mapmaker represented in 1775, not a modern map or precise reconstruction of every feature.",
+      "q": "Which features of the old shoreline explain the relationship between town and harbour, and how would you compare them with a modern map?",
+      "url": "https://www.loc.gov/item/2001624924/",
+      "primary11": "https://www.loc.gov/resource/g3764b.ar095001/",
+      "note10": "LOC catalog metadata and date verified; map viewer direct image unavailable in search tool, no invented image or precise visual claims."
+    },
+    {
+      "kind": "Food",
+      "topic": "Southeast Asia / Isan",
+      "title": "Laab gai",
+      "source": "Hot Thai Kitchen / Pailin Chongchitnant",
+      "body": "Northeastern Thai laab belongs to a wider regional tradition of minced meat salads; a northern Lao cultural cookbook also documents roasted rice, herbs and aromatics, with regional differences in seasoning. For two servings, buy one pack of minced chicken, a lime or two, one shallot, small bunches of mint and coriander, a bottle of fish sauce if needed, dried chili, and a small bag of sticky rice if none is at home. Cook the chicken fully, season with lime and fish sauce, and add roasted rice powder and herbs near serving. Toasted rice contributes fragrance and texture; adding it too early absorbs dressing. The creator gives a step-by-step tutorial. Do not assume the restaurant photo is the creator's exact preparation.",
+      "q": "Why add the roasted rice powder and fresh herbs shortly before serving?",
+      "url": "https://hot-thai-kitchen.com/laab-gai/",
+      "primary11": "https://www.youtube.com/watch?v=yCRUvp_JY8E",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Larb_Gai_with_Rice_-_Mint_Thai_AUD12_%285799807438%29.jpg",
+      "imageCredit": "Alpha, Mint Thai restaurant in Melbourne, June 5 2011; CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/; visibly chicken laab with rice, not the linked recipe's photo.",
+      "note10": "Recipe indexed ingredients and technique verified; full page fetch failed in current search tool. Video metadata verified, not played. Lao context source: https://www.taeclaos.org/wp-content/uploads/2024/07/food-from-n-laos-pdf-2019.pdf#page=73. No grocery prices or product-pack photos asserted; pack sizes are planning estimates."
+    },
+    {
+      "kind": "Campus",
+      "topic": "Boston",
+      "title": "The Photonics Center at 8 Saint Mary's Street",
+      "source": "Boston University / Wikimedia Commons",
+      "body": "The Photonics Center houses research laboratories, shared facilities and a business incubator. BU's directions identify 8 Saint Mary's Street. The facade photograph shows the building's brick and stone street frontage, entrance stairs, canopy and signage; this is a verified historic street-level photo rather than a 3D model. Use it to recognise the building when exploring campus and connect optical physics with experimental research. The photo was taken in 2012 and is not evidence of current construction, opening hours or lab access.",
+      "q": "What distinguishes a shared experimental facility from an undergraduate public study space?",
+      "url": "https://www.bu.edu/cbss/center-resources/bu-photonics-center-shared-facilities/",
+      "primary11": "https://www.bu.edu/lernet/optics/phodirect.html",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Boston_University_Photonics_Center%2C_Boston_MA.jpg",
+      "imageCredit": "John Phelan, 21 February 2012, CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/; source https://commons.wikimedia.org/wiki/File:Boston_University_Photonics_Center,_Boston_MA.jpg",
+      "note10": "Actual exterior photo inspected. Coordinates from source 42.349300, -71.106500; historical location guide."
+    }
+  ],
+  "checks": [
+    "Public editorial edition · December 30, 2026. Source dates distinguish current developments from archive reading.",
+    "Original sources and source images identified; unavailable full texts and video playback limitations remain labelled.",
+    "Public articles only. Personal calendar, saved/watch history, subscriptions, ratings and account feedback are not published."
+  ],
+  "recipes": [
+    {
+      "id": "public-laab-gai",
+      "name": "Laab gai",
+      "cuisine": "Thai",
+      "place": "Isan, northeast Thailand",
+      "time": 30,
+      "level": "Easy · stovetop",
+      "history": "Laab is a regional minced-meat salad in northeastern Thailand and Laos; Lao traditions vary by locality. Toasted rice powder produces its distinctive nutty aroma and texture. The recipe here follows the Thai chicken version, not a claim about a single original recipe.",
+      "tip": "Cook the chicken thoroughly; add the toasted rice powder and herbs just before eating so the dressing remains bright and fresh.",
+      "swap": "Serve with sticky rice and raw crunchy vegetables. Adjust chili to taste.",
+      "items": [
+        [
+          "Ground chicken",
+          300,
+          "g",
+          500
+        ],
+        [
+          "Shallot",
+          1,
+          "each",
+          1
+        ],
+        [
+          "Fish sauce",
+          25,
+          "ml",
+          200
+        ],
+        [
+          "Lime",
+          2,
+          "each",
+          1
+        ],
+        [
+          "Chili flakes",
+          5,
+          "g",
+          30
+        ],
+        [
+          "Sticky rice",
+          20,
+          "g",
+          500
+        ],
+        [
+          "Mint",
+          10,
+          "g",
+          30
+        ],
+        [
+          "Coriander",
+          10,
+          "g",
+          30
+        ],
+        [
+          "Green onion",
+          1,
+          "each",
+          3
+        ]
+      ],
+      "steps": [
+        "Toast dry rice in a pan until fragrant and golden; cool and grind to a coarse powder.",
+        "Cook minced chicken with a small splash of water, stirring to break it up, until completely cooked through (74°C / 165°F internal temperature).",
+        "Remove from heat and season with fish sauce, lime juice, chili and shallot.",
+        "Mix in the toasted rice powder, sliced green onion, coriander and mint just before serving. Serve with rice and fresh vegetables."
+      ],
+      "credit": "Alpha · 2011 restaurant serving example",
+      "license": "by-sa/2.0",
+      "photo": "https://commons.wikimedia.org/wiki/File:Larb_Gai_with_Rice_-_Mint_Thai_AUD12_(5799807438).jpg",
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Larb_Gai_with_Rice_-_Mint_Thai_AUD12_%285799807438%29.jpg",
+      "recipe": "https://hot-thai-kitchen.com/laab-gai/",
+      "reference": "https://www.taeclaos.org/wp-content/uploads/2024/07/food-from-n-laos-pdf-2019.pdf#page=73",
+      "video": "yCRUvp_JY8E",
+      "videoTitle": "Laab Gai · Hot Thai Kitchen",
+      "selected": "2026-12-30"
+    }
+  ],
+  "archive": []
+}
