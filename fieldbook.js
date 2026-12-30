@@ -1716,7 +1716,7 @@ function fill(x,box){
  if(!x.own)box.append(text('div','origin10',x.note10?'Boston guide · '+x.note10:x.guided11?'Boston guide · editorial selection':x.feed10?(x.body?'Source excerpt or chapter list · automatic':'Source listing · title only'):living.list.includes(x)||select9.permanent.includes(x)?'Boston guide · editorial selection':'Library note'))
  if(x.body)box.append(text('p','synopsis',x.body))
  if(x.more10)box.append(text('p','synopsis',x.more10))
- if(x.primary11)box.insertAdjacentHTML('beforeend',ext(x.primary11,x.key==='delaware11'?'Inspect the museum image':'Open the research paper'))
+ if(x.primary11)box.insertAdjacentHTML('beforeend',ext(x.primary11,x.key==='delaware11'?'Inspect the museum image':x.kind==='Food'?'Cooking video':x.kind==='Art'?'Related museum essay':'Additional source'))
  if(x.at10)box.insertAdjacentHTML('beforeend',ext(x.url+'&t='+x.at10+'s','Start at '+Math.floor(x.at10/60)+':'+String(x.at10%60).padStart(2,'0')))
  if(x.q)box.append(text('p','lens',x.q))
  if(x.key==='bay2'&&x.kind==='History'&&!x.topic){box.insertAdjacentHTML('beforeend',photo('parsons','Boston in 1873','',true));box.append(btn('Open Copley Square',()=>goPlace(places.find(p=>p.n==='Copley Square'))))}
@@ -1742,7 +1742,7 @@ function extraList(q){
  let jump=btn(channel==='Watch'?'Choose video channels':'World news & source settings',()=>wire11.open(channel==='Watch'?'Video · engineering':'World'))
  host.append(jump);desk10.status(host)
  }
- if(channel==='Watch')all=reels.filter(all.sort((a,b)=>explore14.score(b)-explore14.score(a)||Number(!!S.seen9?.[reels.code(a.url)])-Number(!!S.seen9?.[reels.code(b.url)])||select9.score(b)-select9.score(a)||Number(!!b.note10)-Number(!!a.note10)||Number(!b.feed10)-Number(!a.feed10)||(b.published||"").localeCompare(a.published||"")),host)
+ if(channel==='Watch')all=reels.filter(all.sort((a,b)=>+living.list.includes(b)-+living.list.includes(a)||explore14.score(b)-explore14.score(a)||Number(!!S.seen9?.[reels.code(a.url)])-Number(!!S.seen9?.[reels.code(b.url)])||select9.score(b)-select9.score(a)||Number(!!b.note10)-Number(!!a.note10)||Number(!b.feed10)-Number(!a.feed10)||(b.published||"").localeCompare(a.published||"")),host)
  for(let x of all.sort((a,b)=>channel==="Watch"?0:channel==="Sport"?+living.list.includes(b)-+living.list.includes(a):select9.score(b)-select9.score(a))){let el=text('article','journal','');show(x,el,press);host.append(el)}
  if(!host.children.length)host.textContent='No matching items.'
 }
@@ -1967,14 +1967,14 @@ let scope='All',limit=9,lane='All videos'
 function filter(rows,host){
  const nav=document.createElement('div');nav.className='lane14'
  for(let name of ['From your subscriptions','Discover new creators','All videos']){
- let b=btn(name,()=>{lane=name;scope='All';limit=9;$('findRead').value='';press()});b.classList.toggle('black',lane===name);b.setAttribute('aria-pressed',lane===name);nav.append(b)}
+ let b=btn(name==='From your subscriptions'?'Sample channels':name,()=>{lane=name;scope='All';limit=9;$('findRead').value='';press()});b.classList.toggle('black',lane===name);b.setAttribute('aria-pressed',lane===name);nav.append(b)}
  host.append(nav)
  if(!$('findRead').value.trim()&&scope!=='My moments'){
  if(lane==='From your subscriptions')rows=rows.filter(explore14.subscribed)
  if(lane==='Discover new creators'){
  let outside=rows.filter(x=>!explore14.subscribed(x)&&x.editor14)
  rows=explore14.order(outside)
- const note=document.createElement('p');note.className='meta';note.textContent='Compared with the imported channel list · Boston follows stay here. '+(rows.length?'':'No eligible new creator today.');host.append(note)
+ const note=document.createElement('p');note.className='meta';note.textContent='Compared with sample channels · follows stay on this device. '+(rows.length?'':'No eligible new creator today.');host.append(note)
  }}
  let bar=document.createElement('div');bar.className='quick reelNav'
  const choices=lane==='Discover new creators'?['All']:['All','Channel updates','My moments','Unwatched'];const topics=[...new Set(rows.map(x=>x.topic||x.tag.split(' · ')[0]).filter(Boolean))].filter(k=>!choices.includes(k))
@@ -2949,7 +2949,7 @@ function setup(){
  uploads.push({...item,key,topic:item.category,sub14:true,channelId:id,kind:'Watch',feed10:true,tag:item.source+' · '+item.published.slice(0,10)+(v.ok?'':' · Cached'),body:'',note10:''})
  }
  for(const p of plates14){
- photos[p.id]=[p.imageUrl||'pics/'+p.id+'.webp',p.credit+' · serving example',p.photo]
+ photos[p.id]=[p.imageUrl||'pics/'+p.id+'.webp',p.credit+(p.imageUrl?'':' · serving example'),p.photo]
  if(!S.dishes.some(d=>d.plate14===p.id)){
  const items=p.items.map(([n,q,u,pack])=>[n,q,u,Math.max(1,pack||q),'Example pack size. Check the label before adding a price.'])
  S.dishes.push({...recipe(p.name,items,p.steps),plate14:p.id,pic:p.id,time:p.time,tag:p.cuisine,description:p.tip})
@@ -3007,7 +3007,7 @@ function details(x,box,bar){
  function paint(){follow.textContent=S.follow14?.includes(name)?'Following in Boston':'Follow in Boston'}
  paint();bar.append(follow)
  if(x.editor14||x.sub14){
- let p=el('p',subscribed(x)?'From your subscriptions · ':'Outside your subscription list · ','small')
+ let p=el('p',subscribed(x)?'From sample channels · ':'New creator candidate · ','small')
  p.append(by(x));if(x.article)p.insertAdjacentHTML('beforeend',' · '+ext(x.article,'Creator’s page'))
  if(x.channelId)p.insertAdjacentHTML('beforeend',' · '+ext('https://www.youtube.com/channel/'+x.channelId,'Channel'))
  if(!x.at10&&!x.chapters?.length)p.append(' · No verified chapter times')
@@ -3337,7 +3337,7 @@ function library16(q){
  const host=$('storiesList');host.replaceChildren()
  if(publicEdition17&&!q){const label=document.createElement('p');label.className='meta';label.textContent='DAILY EDITION · '+dispatch8.date+' · '+dispatch8.items.length+' selected guides · prior editions below';host.append(label)}
  let index=0,more=btn('Show more',page)
- function page(){more.remove();let end=Math.min(index+14,rows.length)
+ function page(){more.remove();let end=Math.min(index+(index===0&&publicEdition17?Math.max(14,dispatch8.items.length):14),rows.length)
  for(;index<end;index++){const x=rows[index],a=document.createElement('article');a.className='journal';fieldbook.show(x,a,press);host.append(a);tidyCard(a)}
  if(index<rows.length)host.append(more)}
  page();if(!rows.length)host.textContent='No matches in this library.'
@@ -3362,7 +3362,7 @@ function filters16(){
  const from=selected.filter(x=>explore14.subscribed(x))
  const outside=explore14.additions.filter(x=>!explore14.subscribed(x))
  let hint=document.createElement('p');hint.className='count16'
- hint.textContent='Demo library · '+known.size+' sample channels · '+from.length+' videos from these channels · '+outside.length+' outside picks. Your private subscriptions stay off this site.'
+ hint.textContent='Public video library · '+known.size+' sample channels. Private subscriptions are not connected.'
  bar.before(hint)
  }}
 }
