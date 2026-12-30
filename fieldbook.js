@@ -1177,7 +1177,7 @@ $('previous').onclick=()=>history.back()
 $('copyPacket').onclick=async()=>{try{await navigator.clipboard.writeText($('packet').value);toast('Copied. Paste into ChatGPT when ready.')}catch{$('packet').select();toast('Press Ctrl or Cmd + C to copy.')}}
 function initRoutes(){
  history.scrollRestoration='manual'
- let initial=history.state?.n in names?history.state:{n:location.hash==='#atlas'?'atlas':'day'}
+ let initial=history.state?.n in names?history.state:{n:location.hash==='#study'?'class':location.hash==='#atlas'?'atlas':'day'}
  showRoute(initial);syncRoute()
  addEventListener('popstate',e=>{if(e.state?.n in names)showRoute(e.state)})
 }
@@ -2100,16 +2100,36 @@ function score(x){
  let weight=Object.values(v).filter(a=>a.topic===subject(x)).reduce((sum,a)=>sum+(a.mark==='Worthwhile'?1:a.mark==='Less like this'?-2:0),0)
  return Math.max(-4,Math.min(4,weight))+living.score(x)*2-(own?own.mark==='Worthwhile'?3:10:0)
 }
+function shareRating17(x,d){
+ const item=(window.BOSTON_PUBLIC_EDITION?.items||[]).find(v=>v.url===x.url)
+ if(!item)return
+ const choices={'Too shallow':'deeper_same_topic','Less like this':'not_interested','Worthwhile':'worthwhile','Already familiar':'already_familiar','Not now':'defer'}
+ const box=document.createElement('div'),preview=document.createElement('textarea'),state=document.createElement('small')
+ const review=btn('Review for Dot',()=>{
+ const rating=S.rating9?.[item.url]
+ if(!rating||!choices[rating.mark]){state.textContent='Choose a rating first.';return}
+ preview.value=JSON.stringify({format:'Boston feedback v1',edition:window.BOSTON_PUBLIC_EDITION.date,url:item.url,topic:item.topic,rating:choices[rating.mark],ratedAt:rating.at},null,2)
+ preview.hidden=copy.hidden=false
+ state.textContent='One explicit rating only. Paste into your private Dot chat. Nothing has been sent.'
+ })
+ const copy=btn('Copy for Dot',async()=>{
+ try{await navigator.clipboard.writeText(preview.value);state.textContent='Copied. Paste in Dot to share. No cloud sync.'}catch{preview.select();state.textContent='Select and copy this text, then paste it in Dot.'}
+ })
+ preview.readOnly=true;preview.rows=7;preview.setAttribute('aria-label','Rating to share');preview.style.width='100%';preview.hidden=copy.hidden=true
+ box.append(review,preview,copy,state);d.append(box)
+ return ()=>{review.hidden=!choices[S.rating9?.[item.url]?.mark];preview.hidden=copy.hidden=true;preview.value='';state.textContent=review.hidden?'':'On this device only'}
+}
+
 function feedback(x,bar){
  const d=document.createElement('details');d.className='feedback9'
  let label=document.createElement('summary');d.append(label)
  let reason=document.createElement('input');reason.placeholder='Optional: why?';reason.setAttribute('aria-label','Feedback reason');reason.maxLength=240;reason.value=S.rating9?.[x.url]?.reason||''
  d.append(reason)
- function paint(){label.textContent=S.rating9?.[x.url]?.mark||'Rate this selection'}
+ function paint(){refreshShare?.();label.textContent=S.rating9?.[x.url]?.mark||'Rate this selection'}
  for(let mark of ['Worthwhile','Too shallow','Already familiar','Less like this','Not now','Clear']){
  d.append(btn(({'Not now':'Skip for now','Less like this':'Not interested'})[mark]||mark,()=>{S.rating9??={};if(mark==='Clear'){delete S.rating9[x.url];reason.value=''}else S.rating9[x.url]={mark,topic:subject(x),reason:reason.value.trim(),at:new Date().toISOString(),title:x.title};save();paint();d.open=false;if(typeof feedbackSync13!=='undefined')feedbackSync13.submit({...x,topic:subject(x)},mark,reason.value.trim())}))
  }
- paint();bar.after(d)
+ const refreshShare=shareRating17(x,d);paint();bar.after(d)
 }
 function readList(k){
  let a=[...living.list,...(typeof desk10==='undefined'?[]:desk10.rows),...permanent,...(S.history8||[])].filter(x=>(typeof wire11==='undefined'||!wire11.muted(x))&&(x.kind===k||k==='Boston'&&x.topic==='Boston'||k==='Science'&&x.kind==='Learn'))
@@ -3103,14 +3123,14 @@ const personal13=(()=>{
 })()
 
 ;
-const privateOnly='Recording, speech recognition and file imports require the private app. Use the sample transcript or write a local note.'
+const privateOnly='Use Listen & annotate for local audio and captions. Microphone and speech recognition are unavailable in this preview.'
 document.addEventListener('click',e=>{
  if(e.target.closest('#record,#live,#audiofile,#stt,#diagnose,#restore,#connect,#speak,input[type=file],#attach')||e.target.closest('label')?.querySelector('input[type=file],#live')){
  e.preventDefault();e.stopImmediatePropagation();toast(privateOnly)
  }
 },true)
 for(const t of ['drop','paste'])document.addEventListener(t,e=>{if((e.dataTransfer||e.clipboardData)?.files?.length){e.preventDefault();e.stopImmediatePropagation();toast(privateOnly)}},true)
-document.getElementById('recstate').textContent='Demo transcript · no audio or microphone · local notes'
+document.getElementById('recstate').textContent='Sample notebook · use Listen & annotate for audio'
 const symbols15={'Investigate':'compass','Save':'star','Unsave':'star','Undo save':'star','Hide':'eye-off','Undo hide':'eye','Add to My day':'calendar-plus','Add to my day':'calendar-plus','Plan dinner':'calendar-plus','Mark watched':'circle-check','Mark unwatched':'circle-check','Follow in Boston':'user-plus','Following in Boston':'user-check','Recipe':'cooking-pot','Lecture notes':'notebook-pen','New lecture':'plus','Go':'arrow-right','Speak':'mic','Print / PDF':'printer','Type':'type','Pen':'pen','Red pen':'pen','Undo ink':'undo','Image / video':'image','Dictate':'mic','Edit':'pencil','Directions':'navigation','Shopping list':'shopping-basket','Save moment':'bookmark','More ideas →':'refresh-cw','Next →':'arrow-right','Open today’s full edition':'newspaper','Keep note ↵':'corner-down-left','Mark moment':'bookmark','Download list':'download','Rate this selection':'message-square','Note a moment':'notebook-pen'}
 function icon15(b,name,label){
  if(!b||!name)return

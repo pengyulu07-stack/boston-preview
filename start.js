@@ -20,5 +20,5 @@
   data.archive=(data.archive||[]).filter(valid);
   window.BOSTON_PUBLIC_EDITION=data;
  }catch(e){console.warn('Public edition unavailable; showing sample archive.',e.message)}
- await load('fieldbook.js?v=18')
+ await load('fieldbook.js?v=19')
 })().catch(e=>{document.getElementById('startup').textContent='Preview could not load. Refresh to retry. '+e.message})
